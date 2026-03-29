@@ -1,1 +1,21 @@
 {% extends 'base.html' %}
+
+{% block main %}
+    <form class="myform" method="post">
+        <div class="form-group">
+            <div class="form-label">Email</div>
+            <div class="form-element"><input type="email" name="email_entered"></div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-label">Password</div>
+            <div class="form-element"><input type="password" name="password_entered"></div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-label"></div>
+            <div class="form-element"><input type="submit" value="Submit"></div>
+        </div>
+
+    </form>
+{% endblock %}

@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 
 import sqlite3
 from sqlite3 import Error
@@ -56,6 +56,19 @@ def render_home_page():  # put application's code here
 
 @app.route('/login', methods=['GET', 'POST'])
 def render_login_page():
+    """
+    renders and handles the login route
+    :return: either redirects back to home page indicating a successful login
+            or stays in the page indicating some form of error
+    """
+    if request.method == "POST":
+        email_entered = request.form.get("email_entered").strip().lower()
+        password_entered = request.form.get("password_entered")
+
+        query = "SELECT user_email FROM users WHERE user_password=?"
+        matching_users = create_table(DATABASE, query, (password_entered,))
+
+        return redirect("/")
     return render_template('login.html')
 
 

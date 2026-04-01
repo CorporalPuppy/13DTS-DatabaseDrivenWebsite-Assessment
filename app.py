@@ -56,6 +56,7 @@ def render_home_page():  # put application's code here
 
 @app.route('/login', methods=['GET', 'POST'])
 def render_login_page():
+
     """
     renders and handles the login route
     :return: either redirects back to home page indicating a successful login
@@ -67,6 +68,9 @@ def render_login_page():
 
         query = "SELECT user_email FROM users WHERE user_password=?"
         matching_users = create_table(DATABASE, query, (password_entered,))
+        if matching_users:
+            for user in matching_users:
+                pass
 
         return redirect("/")
     return render_template('login.html')

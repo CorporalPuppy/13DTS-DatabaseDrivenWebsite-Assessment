@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, session
 
 import sqlite3
 from sqlite3 import Error
@@ -10,6 +10,19 @@ bcrypt = Bcrypt(app)
 app.secret_key = 'lordofthemysteries'
 
 DATABASE = 'main_kitchen_db'
+
+
+def is_logged_in():
+    """
+    function that returns whether there is a user session going on
+    :return: returns true or false
+    """
+    if session.get('user_id') is None:
+        print("Not Logged In")
+        return False
+    else:
+        print("Logged In")
+        return True
 
 
 # FUNCTIONS
@@ -27,9 +40,11 @@ def create_db_connection(db_file):
     return None
 
 
-def create_table(db_file, query, field_parameters=()):
+def create_table(db_file, query, field_parameters=(), fetch_one=False, insert_mode=False):
     """
     creates the table or the results from a specified database with the query(command)
+    :param insert_mode:
+    :param fetch_one:
     :param field_parameters: contains either a tuple or list but defaults to an empty tuple
     :param db_file: a string that contains the database location
     :param query: a sqlite3 command that we will execute that contains the needs
@@ -44,9 +59,17 @@ def create_table(db_file, query, field_parameters=()):
     else:
         cur.execute(query)
 
-    results = cur. fetchall()
-    con.close()
-    return results
+    if insert_mode:
+        con.commit()
+        con.close()
+        return
+    else:
+        if fetch_one:
+            results = cur.fetchone()
+        else:
+            results = cur.fetchall()
+        con.close()
+        return results
 
 
 @app.route('/')
@@ -56,21 +79,30 @@ def render_home_page():  # put application's code here
 
 @app.route('/login', methods=['GET', 'POST'])
 def render_login_page():
-
     """
     renders and handles the login route
     :return: either redirects back to home page indicating a successful login
             or stays in the page indicating some form of error
     """
+    if is_logged_in():
+        return redirect('/?error=already+logged+in')
+
     if request.method == "POST":
         email_entered = request.form.get("email_entered").strip().lower()
         password_entered = request.form.get("password_entered")
 
-        query = "SELECT user_email FROM users WHERE user_password=?"
-        matching_users = create_table(DATABASE, query, (password_entered,))
-        if matching_users:
-            for user in matching_users:
-                pass
+        query = "SELECT user_id, user_email, user_firstname FROM users WHERE user_email=?"
+        matching_users = create_table(DATABASE, query, (email_entered,), fetch_one=True)
+        try:
+            user_id, user_email, user_firstname = matching_users
+        except IndexError:
+            return redirect("/login?error=email+or+password+do+not+match")
+
+        # add match password checking
+
+        session['user_id'] = user_id
+        session['user_email'] = user_email
+        session['user_firstname'] = user_firstname
 
         return redirect("/")
     return render_template('login.html')
@@ -78,6 +110,26 @@ def render_login_page():
 
 @app.route('/signup', methods=['GET', 'POST'])
 def render_signup_page():
+    if request.method == 'POST':
+        first_name_entered = request.form.get('first_name_entered').strip().title()
+        last_name_entered = request.form.get('last_name_entered').strip().title()
+        email_entered = request.form.get('email_entered').lower().strip()
+        password1_entered = request.form.get('password1_entered')
+        password2_entered = request.form.get('password2_entered')
+
+        if password1_entered != password2_entered:
+            return redirect("/signup?error=passwords+do+not+match")
+        if len(password1_entered) < 8:
+            return redirect("/signup?error=must+contain+at+least+9characters")
+
+        check_query = "SELECT user_email FROM users WHERE user_email=?"
+        results = create_table(DATABASE, check_query, (email_entered,))
+        if results[0][0] == email_entered:
+            return redirect("/signup?error=account+already+exists")
+
+        hashed_password = bcrypt.generate_password_hash(password1_entered)
+
+
     return render_template('signup.html')
 
 

@@ -40,7 +40,7 @@ def create_db_connection(db_file):
     return None
 
 
-def create_table(db_file, query, field_parameters=(), fetch_one=False, insert_mode=False):
+def execute_database_query(db_file, query, field_parameters=(), fetch_one=False, insert_mode=False):
     """
     creates the table or the results from a specified database with the query(command)
     :param insert_mode:
@@ -77,6 +77,18 @@ def render_home_page():  # put application's code here
     return render_template('home.html')
 
 
+@app.route('/products')
+def render_products():
+
+    list_product_query = "SELECT product_name FROM products"
+    return render_template('products.html')
+
+
+@app.route('/new_entries')
+def render_new_entry_form():
+    return render_template('new_entries.html')
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def render_login_page():
     """
@@ -92,7 +104,7 @@ def render_login_page():
         password_entered = request.form.get("password_entered")
 
         query = "SELECT user_id, user_email, user_firstname FROM users WHERE user_email=?"
-        matching_users = create_table(DATABASE, query, (email_entered,), fetch_one=True)
+        matching_users = execute_database_query(DATABASE, query, (email_entered,), fetch_one=True)
         try:
             user_id, user_email, user_firstname = matching_users
         except IndexError:
@@ -123,13 +135,18 @@ def render_signup_page():
             return redirect("/signup?error=must+contain+at+least+9characters")
 
         check_query = "SELECT user_email FROM users WHERE user_email=?"
-        results = create_table(DATABASE, check_query, (email_entered,))
-        if results[0][0] == email_entered:
+        matched_user_email = execute_database_query(DATABASE, check_query, (email_entered,), fetch_one=True)
+        email, = matched_user_email
+
+        if email == email_entered:
             return redirect("/signup?error=account+already+exists")
 
         hashed_password = bcrypt.generate_password_hash(password1_entered)
-
-
+        signup_query = "INSERT INTO users (user_firstname, user_lastname, user_email, user_password) VALUES (?,?,?,?)"
+        execute_database_query(DATABASE, signup_query,
+                               (first_name_entered, last_name_entered, email_entered, hashed_password),
+                               insert_mode=True)
+        return redirect("/login")
     return render_template('signup.html')
 
 

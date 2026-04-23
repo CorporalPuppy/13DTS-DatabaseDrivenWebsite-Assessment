@@ -86,9 +86,8 @@ def render_home_page():  # put application's code here
 
 @app.route('/products')
 def render_products():
-    list_product_query = "SELECT product_id, product_name, fk_category_id, quantity, size FROM products"
-    products = execute_database_query(DATABASE, list_product_query)
-    # credits to: https://zetcode.com/python/sqlite3-cursor-row-factory/
+    list_product_query = "SELECT product_id, product_name, fk_category_id, quantity, size FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id"
+    products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
 
     return render_template('products.html', products=products)
 

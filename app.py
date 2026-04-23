@@ -58,38 +58,25 @@ def execute_database_query(db_file, query, field_parameters=(),
     # credits to: https://zetcode.com/python/sqlite3-cursor-row-factory/
     if row_factory_mode:
         con.row_factory = sqlite3.Row
-        cur = con.cursor()
-        # this enables passing field parameters to the cursor execute
-        if field_parameters:
-            cur.execute(query, field_parameters)
-        else:
-            cur.execute(query)
 
-        if fetch_one:
-            results = cur.fetchone()
-        else:
-            results = cur.fetchall()
-        con.close()
-        return results
+    cur = con.cursor()
+    # this enables passing field parameters to the cursor execute
+    if field_parameters:
+        cur.execute(query, field_parameters)
     else:
-        cur = con.cursor()
-        # this enables passing field parameters to the cursor execute
-        if field_parameters:
-            cur.execute(query, field_parameters)
-        else:
-            cur.execute(query)
-        # either we are inserting or fetching we do different things
-        if insert_mode:
-            con.commit()
-            con.close()
-            return
-        else:
-            if fetch_one:
-                results = cur.fetchone()
-            else:
-                results = cur.fetchall()
-            con.close()
-            return results
+        cur.execute(query)
+    # either we are inserting or fetching we do different things
+    if insert_mode:
+        con.commit()
+        con.close()
+        return
+
+    if fetch_one:
+        results = cur.fetchone()
+    else:
+        results = cur.fetchall()
+    con.close()
+    return results
 
 
 @app.route('/')

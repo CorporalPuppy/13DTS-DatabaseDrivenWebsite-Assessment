@@ -2,6 +2,11 @@
 
 {% block main %}
     <div class="products">
-
+    {% for product in products %}
+        <div class="product-box">
+        <h3 class="product-box-heading">{{ product[1] }}</h3>
+        <p><strong></strong></p>
+        </div>
+    {% endfor %}
     </div>
 {% endblock %}

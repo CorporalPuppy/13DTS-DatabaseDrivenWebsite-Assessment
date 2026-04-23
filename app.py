@@ -40,10 +40,12 @@ def create_db_connection(db_file):
     return None
 
 
-def execute_database_query(db_file, query, field_parameters=(), fetch_one=False, insert_mode=False):
+def execute_database_query(db_file, query, field_parameters=(),
+                           fetch_one=False, insert_mode=False, row_factory_mode=False):
     """
     creates the table or the results from a specified database with the query(command)
     :param insert_mode:
+    :param row_factory_mode:
     :param fetch_one:
     :param field_parameters: contains either a tuple or list but defaults to an empty tuple
     :param db_file: a string that contains the database location
@@ -51,25 +53,43 @@ def execute_database_query(db_file, query, field_parameters=(), fetch_one=False,
     :return: returns as 2d list with the records from the database
     """
     con = create_db_connection(db_file)
-    cur = con.cursor()
 
-    # this enables passing field parameters to the cursor execute
-    if field_parameters:
-        cur.execute(query, field_parameters)
-    else:
-        cur.execute(query)
+    # either we generate a row factory or a tuple based
+    # credits to: https://zetcode.com/python/sqlite3-cursor-row-factory/
+    if row_factory_mode:
+        con.row_factory = sqlite3.Row
+        cur = con.cursor()
+        # this enables passing field parameters to the cursor execute
+        if field_parameters:
+            cur.execute(query, field_parameters)
+        else:
+            cur.execute(query)
 
-    if insert_mode:
-        con.commit()
-        con.close()
-        return
-    else:
         if fetch_one:
             results = cur.fetchone()
         else:
             results = cur.fetchall()
         con.close()
         return results
+    else:
+        cur = con.cursor()
+        # this enables passing field parameters to the cursor execute
+        if field_parameters:
+            cur.execute(query, field_parameters)
+        else:
+            cur.execute(query)
+        # either we are inserting or fetching we do different things
+        if insert_mode:
+            con.commit()
+            con.close()
+            return
+        else:
+            if fetch_one:
+                results = cur.fetchone()
+            else:
+                results = cur.fetchall()
+            con.close()
+            return results
 
 
 @app.route('/')
@@ -79,9 +99,11 @@ def render_home_page():  # put application's code here
 
 @app.route('/products')
 def render_products():
+    list_product_query = "SELECT product_id, product_name, fk_category_id, quantity, size FROM products"
+    products = execute_database_query(DATABASE, list_product_query)
+    # credits to: https://zetcode.com/python/sqlite3-cursor-row-factory/
 
-    list_product_query = "SELECT product_name FROM products"
-    return render_template('products.html')
+    return render_template('products.html', products=products)
 
 
 @app.route('/new_entries', methods=['GET', 'POST'])

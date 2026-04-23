@@ -16,5 +16,21 @@
         <div class="form-label">Average Size (g)</div>
         <div class="form-element"><input type="number" name="average_size_entered"></div>
     </div>
+
+    <div class="form-group">
+        <div class="form-label">Food Category</div>
+        <div class="form-element">
+            <select name="category_id_entered">
+                {% for category in categories %}
+                    <option value="{{ category[0] }}">{{ category[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <div class="form-label"></div>
+        <div class="form-element"><input type="submit" value="Create New Entry"></div>
+    </div>
     </form>
 {% endblock %}

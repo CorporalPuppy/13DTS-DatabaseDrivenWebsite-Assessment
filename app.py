@@ -86,7 +86,10 @@ def render_products():
 
 @app.route('/new_entries')
 def render_new_entry_form():
-    return render_template('new_entries.html')
+    category_query = "SELECT category_id, category_name FROM categories"
+    categories = execute_database_query(DATABASE, category_query)
+
+    return render_template('new_entries.html', categories=categories)
 
 
 @app.route('/login', methods=['GET', 'POST'])

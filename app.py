@@ -84,8 +84,31 @@ def render_products():
     return render_template('products.html')
 
 
-@app.route('/new_entries')
+@app.route('/new_entries', methods=['GET', 'POST'])
 def render_new_entry_form():
+    if request.method == 'POST':
+        product_name_entered = request.form.get('product_name_entered').title()
+        product_quantity_entered = int(request.form.get('product_quantity_entered'))
+        category_id_entered = int(request.form.get('category_id_entered'))
+        try:
+            average_size_entered = int(request.form.get('average_size_entered'))
+        except ValueError:
+            average_size_entered = 0
+
+        products_query = "SELECT product_name FROM products WHERE product_name=?"
+        results = execute_database_query(DATABASE, products_query, (product_name_entered,))
+        for row in results:
+            if row[0] == product_name_entered:
+                return redirect('/new_entries?error=product+already+exists')
+
+        insert_new_product_query = "INSERT INTO products (product_name, fk_category_id, quantity, size)" \
+                                   "VALUES (?,?,?,?)"
+        execute_database_query(DATABASE, insert_new_product_query,
+                               (product_name_entered, category_id_entered,
+                                product_quantity_entered, average_size_entered), insert_mode=True)
+
+        return redirect('/products')
+
     category_query = "SELECT category_id, category_name FROM categories"
     categories = execute_database_query(DATABASE, category_query)
 

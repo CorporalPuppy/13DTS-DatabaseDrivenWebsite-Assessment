@@ -139,24 +139,23 @@ def render_new_entry_form():
 
 @app.route('/recipes')
 def render_recipes():
-    recipe_ingredients_query = "SELECT recipe_id, instructions, recipe_ingredients FROM recipes"
+    recipe_ingredients_query = "SELECT recipe_id, recipe_name, instructions, recipe_ingredients FROM recipes"
     recipe_ingredients = execute_database_query(DATABASE, recipe_ingredients_query, row_factory_mode=True)
     # create new list
-    result = {}
-    keys = []
-    # create list of keys
+    result = []
     for row in recipe_ingredients:
-        keys.append(row.keys)
-    for row in recipe_ingredients:
-        pass
-    for row in recipe_ingredients:
-        # row is a sqlite object
-        print(row.keys())
-        # turns that section into an actual list
-        row['recipe_ingredients'] = eval(row['recipe_ingredients'])
-        row['instructions'] = eval(row['instructions'])
-        print(type(row['instructions']))
-        print(row['instructions'])
+        keys = row.keys()
+        values = list(row)  # credit to: https://www.w3schools.com/python/ref_func_list.asp
+        # convert strings inside the list to a list
+        values[2] = eval(values[2])
+        values[3] = eval(values[3])
+        modded_row = dict.fromkeys(keys)  # credit to: https://www.w3schools.com/python/ref_dictionary_fromkeys.asp
+        # iterate to form keys and values to one dictionary
+        for i in range(len(modded_row)):
+            modded_row[keys[i]] = values[i]
+        result.append(modded_row)
+
+    print(result)
     return render_template('recipes.html')
 
 

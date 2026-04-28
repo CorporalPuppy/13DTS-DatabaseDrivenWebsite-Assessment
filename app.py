@@ -84,8 +84,8 @@ def render_home_page():  # put application's code here
     return render_template('home.html')
 
 
-@app.route('/products/<product_id>')
-def render_products(product_id):
+@app.route('/products')
+def render_products():
     list_product_query = "SELECT " \
                          "products.product_id, products.product_name, products.quantity, products.size, " \
                          "categories.category_id, categories.category_name " \

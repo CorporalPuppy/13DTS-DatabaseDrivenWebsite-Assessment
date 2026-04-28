@@ -145,11 +145,23 @@ def render_new_recipes():
 
 @app.route('/recipes')
 def render_recipes():
-    recipe_ingredients_query = "SELECT recipe_id, recipe_name, instructions, recipe_ingredients FROM recipes"
-    recipe_ingredients = execute_database_query(DATABASE, recipe_ingredients_query, row_factory_mode=True)
+
+    # returns one row per ingredient or entry in recipe_ingredients
+    recipes_query = "SELECT " \
+                   "recipes.recipe_id, recipes.recipe_name, recipes.instructions," \
+                   "products.product_id, products.product_name, products.quantity, " \
+                   "recipe_ingredients.amount " \
+                   "FROM recipes " \
+                   "INNER JOIN recipe_ingredients ON recipe_ingredients.fk_recipe_id = recipes.recipe_id " \
+                   "INNER JOIN products ON products.product_id = recipe_ingredients.fk_product_id " \
+                    "WHERE recipes.recipe_id=?"
+    recipes = execute_database_query(DATABASE, recipes_query, row_factory_mode=True)
+
     # create new list
     result = []
-    for row in recipe_ingredients:
+    print(recipes)
+    for row in recipes:
+
         keys = row.keys()
         values = list(row)  # credit to: https://www.w3schools.com/python/ref_func_list.asp
         # convert strings inside the list to a list
@@ -173,7 +185,7 @@ def render_recipes():
             modded_row[keys[i]] = values[i]
 
         result.append(modded_row)
-
+    print(result)
     return render_template('recipes.html', recipes=result)
 
 

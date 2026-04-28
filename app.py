@@ -137,6 +137,29 @@ def render_new_entry_form():
     return render_template('new_entries.html', categories=categories)
 
 
+@app.route('/recipes')
+def render_recipes():
+    recipe_ingredients_query = "SELECT recipe_id, instructions, recipe_ingredients FROM recipes"
+    recipe_ingredients = execute_database_query(DATABASE, recipe_ingredients_query, row_factory_mode=True)
+    # create new list
+    result = {}
+    keys = []
+    # create list of keys
+    for row in recipe_ingredients:
+        keys.append(row.keys)
+    for row in recipe_ingredients:
+        pass
+    for row in recipe_ingredients:
+        # row is a sqlite object
+        print(row.keys())
+        # turns that section into an actual list
+        row['recipe_ingredients'] = eval(row['recipe_ingredients'])
+        row['instructions'] = eval(row['instructions'])
+        print(type(row['instructions']))
+        print(row['instructions'])
+    return render_template('recipes.html')
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def render_login_page():
     """

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block main %}
+    <div class="product-box">
+    <h3 class="product-box-heading">{{ product['product_name'] }}</h3>
+    <p><strong>Category: </strong>{{ product['category_name'] }}</p>
+    <p><strong>Quantity: </strong>{{ product['quantity'] }}</p>
+    <p><strong>Size: </strong>{{ product['size'] }}g</p>
+    </div>
+{% endblock %}

@@ -84,12 +84,26 @@ def render_home_page():  # put application's code here
     return render_template('home.html')
 
 
-@app.route('/products')
-def render_products():
-    list_product_query = "SELECT product_id, product_name, fk_category_id, quantity, size FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id"
-    products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
-
+@app.route('/products/<product_id>')
+def render_products(product_id):
+    if int(product_id) == 0:  # runs when no filters are set
+        list_product_query = "SELECT " \
+                             "products.product_id, products.product_name, products.quantity, products.size, " \
+                             "categories.category_id, categories.category_name " \
+                             "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id"
+        products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
     return render_template('products.html', products=products)
+
+
+@app.route('/product/<product_id>')
+def render_product(product_id):
+    list_product_query = "SELECT " \
+                         "products.product_id, products.product_name, products.quantity, products.size, " \
+                         "categories.category_id, categories.category_name " \
+                         "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id " \
+                         "WHERE product_id=?"
+    product = execute_database_query(DATABASE, list_product_query, (product_id,), row_factory_mode=True, fetch_one=True)
+    return render_template('product.html', product=product)
 
 
 @app.route('/new_entries', methods=['GET', 'POST'])

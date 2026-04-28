@@ -4,8 +4,10 @@
     <div class="products">
     {% for product in products %}
         <div class="product-box">
-        <h3 class="product-box-heading">{{ product['product_name'] }}</h3>
-        <p><strong>Category: </strong>{{ product['fk_category_id'] }}</p>
+        <h3 class="product-box-heading"><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a></h3>
+        <p><strong>Category: </strong>{{ product['category_name'] }}</p>
+        <p><strong>Quantity: </strong>{{ product['quantity'] }}</p>
+        <p><strong>Size: </strong>{{ product['size'] }}g</p>
         </div>
     {% endfor %}
     </div>

@@ -86,12 +86,11 @@ def render_home_page():  # put application's code here
 
 @app.route('/products/<product_id>')
 def render_products(product_id):
-    if int(product_id) == 0:  # runs when no filters are set
-        list_product_query = "SELECT " \
-                             "products.product_id, products.product_name, products.quantity, products.size, " \
-                             "categories.category_id, categories.category_name " \
-                             "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id"
-        products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
+    list_product_query = "SELECT " \
+                         "products.product_id, products.product_name, products.quantity, products.size, " \
+                         "categories.category_id, categories.category_name " \
+                         "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id"
+    products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
     return render_template('products.html', products=products)
 
 
@@ -149,14 +148,26 @@ def render_recipes():
         # convert strings inside the list to a list
         values[2] = eval(values[2])
         values[3] = eval(values[3])
+        # include product name in ingredients
+        for i in range(len(values[3])):
+            product_id, quantity = values[3][i]
+
+            product_name_query = "SELECT product_name FROM products WHERE product_id=?"
+            product_quantity_query = "SELECT quantity FROM products WHERE product_id=?"
+            product_name = execute_database_query(DATABASE, product_name_query, (product_id,), fetch_one=True)
+            product_quantity = execute_database_query(DATABASE, product_quantity_query, (product_id,), fetch_one=True)
+
+            values[3][i].append(product_name[0])
+            values[3][i].append(product_quantity[0])
+
         modded_row = dict.fromkeys(keys)  # credit to: https://www.w3schools.com/python/ref_dictionary_fromkeys.asp
         # iterate to form keys and values to one dictionary
         for i in range(len(modded_row)):
             modded_row[keys[i]] = values[i]
+
         result.append(modded_row)
 
-    print(result)
-    return render_template('recipes.html')
+    return render_template('recipes.html', recipes=result)
 
 
 @app.route('/login', methods=['GET', 'POST'])

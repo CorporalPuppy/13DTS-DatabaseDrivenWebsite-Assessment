@@ -145,17 +145,26 @@ def render_new_recipes():
 
 @app.route('/recipes')
 def render_recipes():
+    recipes_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions " \
+                    "FROM recipes"
+    row_recipes = execute_database_query(DATABASE, recipes_query, row_factory_mode=True)  # contains all the recipes
 
-    # returns one row per ingredient or entry in recipe_ingredients
-    recipes_query = "SELECT " \
-                   "recipes.recipe_id, recipes.recipe_name, recipes.instructions," \
-                   "products.product_id, products.product_name, products.quantity, " \
-                   "recipe_ingredients.amount " \
-                   "FROM recipes " \
-                   "INNER JOIN recipe_ingredients ON recipe_ingredients.fk_recipe_id = recipes.recipe_id " \
-                   "INNER JOIN products ON products.product_id = recipe_ingredients.fk_product_id " \
-                    "WHERE recipes.recipe_id=?"
-    recipes = execute_database_query(DATABASE, recipes_query, row_factory_mode=True)
+    # convert sqlite3 row object to ptyhon obj dictionary
+    recipes = []
+    for recipe in row_recipes:
+        keys = recipe.keys()
+        values = list(recipe)  # credit to: https://www.w3schools.com/python/ref_func_list.asp
+        modded_row = dict.fromkeys(keys)  # credit to: https://www.w3schools.com/python/ref_dictionary_fromkeys.asp
+        for i in range(len(modded_row)):
+            modded_row[keys[i]] = values[i]
+
+        # added all products that are included to the dictionary
+        recipe_ingredients_query = "SELECT * " \
+                                   "FROM recipe_ingredients INNER JOIN products ON products.product_id = "
+        recipes.append(modded_row)
+
+
+
 
     # create new list
     result = []

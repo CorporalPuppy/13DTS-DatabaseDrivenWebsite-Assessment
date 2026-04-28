@@ -105,8 +105,8 @@ def render_product(product_id):
     return render_template('product.html', product=product)
 
 
-@app.route('/new_entries', methods=['GET', 'POST'])
-def render_new_entry_form():
+@app.route('/products/new', methods=['GET', 'POST'])
+def render_new_products():
     if request.method == 'POST':
         product_name_entered = request.form.get('product_name_entered').title()
         product_quantity_entered = int(request.form.get('product_quantity_entered'))
@@ -133,7 +133,14 @@ def render_new_entry_form():
     category_query = "SELECT category_id, category_name FROM categories"
     categories = execute_database_query(DATABASE, category_query)
 
-    return render_template('new_entries.html', categories=categories)
+    return render_template('new_product.html', categories=categories)
+
+
+@app.route('/recipes/new')
+def render_new_recipes():
+    products_query = "SELECT product_id, product_name FROM products"
+    products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
+    return render_template('new_recipe.html', products=products)
 
 
 @app.route('/recipes')

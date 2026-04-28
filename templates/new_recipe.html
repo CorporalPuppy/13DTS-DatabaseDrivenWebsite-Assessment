@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block main %}
+    <form class="myform" method="post">
+    <div class="form-group">
+        <div class="form-label">Recipe Name: </div>
+        <div class="form-element"><input type="text" name="recipe_name_entered" required></div>
+    </div>
+
+    <div class="form-group">
+        <div class="form-label">Instructions: </div>
+        <div class="form-element"><input type="text" required></div>
+    </div>
+
+    <div class="form-group">
+        <div class="form-label">Ingredients</div>
+    </div>
+    </form>
+{% endblock %}

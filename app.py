@@ -79,6 +79,21 @@ def execute_database_query(db_file, query, field_parameters=(),
     return results
 
 
+def convert_row_obj(row_obj):
+    """
+    Convert a sqlite3 row object to a native python object dictionary
+    :param row_obj:
+    :return: returns a python dictionary
+    """
+    keys = row_obj.keys()
+    values = list(row_obj)  # credit to: https://www.w3schools.com/python/ref_func_list.asp
+    python_dict = dict.fromkeys(keys)  # credit to: https://www.w3schools.com/python/ref_dictionary_fromkeys.asp
+    for i in range(len(python_dict)):
+        python_dict[keys[i]] = values[i]
+
+    return python_dict
+
+
 @app.route('/')
 def render_home_page():  # put application's code here
     return render_template('home.html')
@@ -149,53 +164,32 @@ def render_recipes():
                     "FROM recipes"
     row_recipes = execute_database_query(DATABASE, recipes_query, row_factory_mode=True)  # contains all the recipes
 
-    # convert sqlite3 row object to ptyhon obj dictionary
+    # convert sqlite3 row object to python obj dictionary
     recipes = []
     for recipe in row_recipes:
-        keys = recipe.keys()
-        values = list(recipe)  # credit to: https://www.w3schools.com/python/ref_func_list.asp
-        modded_row = dict.fromkeys(keys)  # credit to: https://www.w3schools.com/python/ref_dictionary_fromkeys.asp
-        for i in range(len(modded_row)):
-            modded_row[keys[i]] = values[i]
+        modded_row = convert_row_obj(recipe)
 
-        # added all products that are included to the dictionary
-        recipe_ingredients_query = "SELECT * " \
-                                   "FROM recipe_ingredients INNER JOIN products ON products.product_id = "
+        # get all related products to the recipe
+        recipe_ingredients_query = "SELECT " \
+                                   "products.product_id, products.product_name, " \
+                                   "products.quantity AS amount_available, " \
+                                   "recipe_ingredients.amount AS amount_needed, " \
+                                   "recipe_ingredients.fk_recipe_id AS recipe_id " \
+                                   "FROM " \
+                                   "recipe_ingredients INNER JOIN products " \
+                                   "ON products.product_id = recipe_ingredients.fk_product_id " \
+                                   "WHERE recipe_id=?"
+        row_ingredients = execute_database_query(DATABASE, recipe_ingredients_query, (recipe['recipe_id'],),
+                                                 row_factory_mode=True)
+
+        # add the ingredients to the final modded row
+        ingredients = []
+        for ingredient in row_ingredients:
+            # convert the dictionary into a python obj
+            pass
         recipes.append(modded_row)
 
-
-
-
-    # create new list
-    result = []
-    print(recipes)
-    for row in recipes:
-
-        keys = row.keys()
-        values = list(row)  # credit to: https://www.w3schools.com/python/ref_func_list.asp
-        # convert strings inside the list to a list
-        values[2] = eval(values[2])
-        values[3] = eval(values[3])
-        # include product name in ingredients
-        for i in range(len(values[3])):
-            product_id, quantity = values[3][i]
-
-            product_name_query = "SELECT product_name FROM products WHERE product_id=?"
-            product_quantity_query = "SELECT quantity FROM products WHERE product_id=?"
-            product_name = execute_database_query(DATABASE, product_name_query, (product_id,), fetch_one=True)
-            product_quantity = execute_database_query(DATABASE, product_quantity_query, (product_id,), fetch_one=True)
-
-            values[3][i].append(product_name[0])
-            values[3][i].append(product_quantity[0])
-
-        modded_row = dict.fromkeys(keys)  # credit to: https://www.w3schools.com/python/ref_dictionary_fromkeys.asp
-        # iterate to form keys and values to one dictionary
-        for i in range(len(modded_row)):
-            modded_row[keys[i]] = values[i]
-
-        result.append(modded_row)
-    print(result)
-    return render_template('recipes.html', recipes=result)
+    return render_template('recipes.html', recipes=recipes)
 
 
 @app.route('/login', methods=['GET', 'POST'])

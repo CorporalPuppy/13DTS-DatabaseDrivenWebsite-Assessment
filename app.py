@@ -94,6 +94,10 @@ def convert_row_obj(row_obj):
     return python_dict
 
 
+def get_all_recipe_details():
+    return
+
+
 @app.route('/')
 def render_home_page():  # put application's code here
     return render_template('home.html')
@@ -156,6 +160,19 @@ def render_new_recipes():
     products_query = "SELECT product_id, product_name FROM products"
     products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
     return render_template('new_recipe.html', products=products)
+
+
+@app.route('/recipe/<recipe_id>')
+def render_recipe(recipe_id):
+    recipe_query = "SELECT " \
+                   "recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
+                   "" \
+                    "FROM recipes " \
+                   "INNER JOIN recipe_ingredients ON recipe_ingredients.fk_recipe_id=recipes.recipe_id " \
+                   "INNER JOIN products ON products.product_id=recipe_ingredients.fk_product_id " \
+                   "WHERE recipes.recipe_id=?"
+    recipe =
+    return render_template('recipe.html')
 
 
 @app.route('/recipes')

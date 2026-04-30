@@ -12,10 +12,13 @@
                     <li>{{ step }}</li>
                 {% endfor %}
             </ul>
+
             <p>Ingredients</p>
-            {% for ingredient in recipe['recipe_ingredients'] %}
-                {% set product_id, quantity, product_name, product_quantity = ingredient %}
-                <p><a href="/product/{{ product_id }}">{{ product_name }}</a> {{ product_quantity }}/{{ quantity }}</p>
+            {% for ingredient in recipe['ingredients'] %}
+                <p>
+                    <a href="/product/{{ ingredient['product_id'] }}">{{ ingredient['product_name'] }}</a>
+                    {{ ingredient['amount_available'] }}/{{ ingredient['amount_needed'] }}
+                </p>
             {% endfor %}
         </div>
     </div>

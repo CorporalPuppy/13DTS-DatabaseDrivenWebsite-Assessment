@@ -193,7 +193,7 @@ def render_recipe(recipe_id):
     recipe['instructions'] = eval(recipe['instructions'])
     recipe['ingredients'] = list_ingredients(recipe_id)
 
-    return render_template('recipe.html')
+    return render_template('recipe.html', recipe=recipe)
 
 
 @app.route('/recipes')

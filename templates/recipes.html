@@ -4,7 +4,7 @@
 <div class="products">
 {% for recipe in recipes %}
     <div class="product-box">
-        <h3 class="product-box-heading">{{ recipe['recipe_name'] }}</h3>
+        <h3 class="product-box-heading"><a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a></h3>
         <div class="product-box-info">
             <p>Instructions: </p>
             <ul>

@@ -1,5 +1,23 @@
 {% extends 'base.html' %}
 
 {% block main %}
+<div class="product-box">
+    <h3 class="product-box-heading">{{ recipe['recipe_name'] }}</h3>
+    <div class="product-box-info">
+        <p>Instructions: </p>
+        <ul>
+            {% for step in recipe['instructions'] %}
+                <li>{{ step }}</li>
+            {% endfor %}
+        </ul>
 
+        <p>Ingredients</p>
+        {% for ingredient in recipe['ingredients'] %}
+            <p>
+                <a href="/product/{{ ingredient['product_id'] }}">{{ ingredient['product_name'] }}</a>
+                {{ ingredient['amount_available'] }}/{{ ingredient['amount_needed'] }}
+            </p>
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}

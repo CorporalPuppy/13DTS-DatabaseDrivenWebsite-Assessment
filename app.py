@@ -168,7 +168,9 @@ def render_recipes():
     recipes = []
     for recipe in row_recipes:
         modded_row = convert_row_obj(recipe)
-
+        # convert instructions key and value pair to an actual list instead of a string
+        # credit to: https://www.w3schools.com/python/ref_func_eval.asp
+        modded_row['instructions'] = eval(modded_row['instructions'])
         # get all related products to the recipe
         recipe_ingredients_query = "SELECT " \
                                    "products.product_id, products.product_name, " \
@@ -186,7 +188,12 @@ def render_recipes():
         ingredients = []
         for ingredient in row_ingredients:
             # convert the dictionary into a python obj
-            pass
+            ingredient = convert_row_obj(ingredient)
+            ingredients.append(ingredient)
+        modded_row['ingredients'] = ingredients
+        print(modded_row)
+        # final modded_row layout
+        # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
     return render_template('recipes.html', recipes=recipes)

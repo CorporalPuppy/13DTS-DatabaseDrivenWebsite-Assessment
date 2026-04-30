@@ -94,8 +94,30 @@ def convert_row_obj(row_obj):
     return python_dict
 
 
-def get_all_recipe_details():
-    return
+def list_ingredients(recipe_id):
+    """
+    compiles all related ingredients and its information into a python list object
+    :param recipe_id: contains the recipe that we are compiling for
+    :return: returns a list of dictionary each representing an ingredient in the reipe
+    """
+    # get all related products/ingredients to the recipe
+    recipe_ingredients_query = "SELECT " \
+                               "products.product_id, products.product_name, " \
+                               "products.quantity AS amount_available, " \
+                               "recipe_ingredients.amount AS amount_needed, " \
+                               "recipe_ingredients.fk_recipe_id AS recipe_id " \
+                               "FROM " \
+                               "recipe_ingredients INNER JOIN products " \
+                               "ON products.product_id = recipe_ingredients.fk_product_id " \
+                               "WHERE recipe_id=?"
+    recipe_ingredients = execute_database_query(DATABASE, recipe_ingredients_query, (recipe_id,), row_factory_mode=True)
+    # compile contents into a list
+    ingredients = []
+    for ingredient in recipe_ingredients:
+        ingredient = convert_row_obj(ingredient)  # convert the dictionary into a python obj
+        ingredients.append(ingredient)
+
+    return ingredients
 
 
 @app.route('/')
@@ -164,14 +186,13 @@ def render_new_recipes():
 
 @app.route('/recipe/<recipe_id>')
 def render_recipe(recipe_id):
-    recipe_query = "SELECT " \
-                   "recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
-                   "" \
-                    "FROM recipes " \
-                   "INNER JOIN recipe_ingredients ON recipe_ingredients.fk_recipe_id=recipes.recipe_id " \
-                   "INNER JOIN products ON products.product_id=recipe_ingredients.fk_product_id " \
-                   "WHERE recipes.recipe_id=?"
-    recipe =
+    recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions " \
+                    "FROM recipes WHERE recipes.recipe_id=?"
+    recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
+    recipe = convert_row_obj(recipe)
+    recipe['instructions'] = eval(recipe['instructions'])
+    recipe['ingredients'] = list_ingredients(recipe_id)
+
     return render_template('recipe.html')
 
 
@@ -188,27 +209,7 @@ def render_recipes():
         # convert instructions key and value pair to an actual list instead of a string
         # credit to: https://www.w3schools.com/python/ref_func_eval.asp
         modded_row['instructions'] = eval(modded_row['instructions'])
-        # get all related products to the recipe
-        recipe_ingredients_query = "SELECT " \
-                                   "products.product_id, products.product_name, " \
-                                   "products.quantity AS amount_available, " \
-                                   "recipe_ingredients.amount AS amount_needed, " \
-                                   "recipe_ingredients.fk_recipe_id AS recipe_id " \
-                                   "FROM " \
-                                   "recipe_ingredients INNER JOIN products " \
-                                   "ON products.product_id = recipe_ingredients.fk_product_id " \
-                                   "WHERE recipe_id=?"
-        row_ingredients = execute_database_query(DATABASE, recipe_ingredients_query, (recipe['recipe_id'],),
-                                                 row_factory_mode=True)
-
-        # add the ingredients to the final modded row
-        ingredients = []
-        for ingredient in row_ingredients:
-            # convert the dictionary into a python obj
-            ingredient = convert_row_obj(ingredient)
-            ingredients.append(ingredient)
-        modded_row['ingredients'] = ingredients
-        print(modded_row)
+        modded_row['ingredients'] = list_ingredients(recipe['recipe_id'])
         # final modded_row layout
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)

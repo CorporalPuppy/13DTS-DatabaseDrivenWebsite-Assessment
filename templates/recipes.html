@@ -2,18 +2,30 @@
 
 {% block main %}
 <table>
-<tr>
-    {% for header in recipe_headers %}
-        <th>{{ header }}</th>
-    {% endfor %}
-</tr>
-{% for recipe in recipes %}
     <tr>
-    {% for key,value in recipe.items() %}
-        <td>{{ value }}</td>
-    {% endfor %}
+        {% for header in recipe_headers %}
+            <th>{{ header }}</th>
+        {% endfor %}
     </tr>
-{% endfor %}
+
+    {% for recipe in recipes %}
+        <tr>
+        {% for key,value in recipe.items() %}
+            {% if key == 'instructions' %}
+                <td>
+                {% for step in value %}
+                    <p>{{ step }}</p>
+                {% endfor %}
+                </td>
+
+            {% elif key == 'ingredients' %}
+            {% else %}
+                <td>{{ value }}</td>
+            {% endif %}
+
+        {% endfor %}
+        </tr>
+    {% endfor %}
 </table>
 
 

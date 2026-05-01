@@ -1,8 +1,7 @@
 {% extends 'base.html' %}
 
 {% block main %}
-<div class="product-box">
-    <h3 class="product-box-heading">{{ recipe['recipe_name'] }}</h3>
+<div class="pagehead">
     <div class="product-box-info">
         <p>Instructions: </p>
         <ul>
@@ -19,5 +18,11 @@
             </p>
         {% endfor %}
     </div>
+
+    <div>
+        <h3 class="product-box-heading">{{ recipe['recipe_name'] }}</h3>
+        <img src="/static/assets/recipe_images/{{ recipe['recipe_image'] }}" alt="{{ recipe['recipe_image'] }}">
+    </div>
+    
 </div>
 {% endblock %}

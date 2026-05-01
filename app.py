@@ -186,7 +186,7 @@ def render_new_recipes():
 
 @app.route('/recipe/<recipe_id>')
 def render_recipe(recipe_id):
-    recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions " \
+    recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, recipes.recipe_image " \
                     "FROM recipes WHERE recipes.recipe_id=?"
     recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
     recipe = convert_row_obj(recipe)

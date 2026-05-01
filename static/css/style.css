@@ -278,10 +278,10 @@ table {
     column-gap: 20px;
 }
 
-.span8 {
+.left_grid {
     width: 596px;
 }
 
-.span4 {
+.right_grid {
     width: 324px
 }

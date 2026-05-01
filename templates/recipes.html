@@ -6,20 +6,7 @@
     <div class="product-box">
         <h3 class="product-box-heading"><a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a></h3>
         <div class="product-box-info">
-            <p>Instructions: </p>
-            <ul>
-                {% for step in recipe['instructions'] %}
-                    <li>{{ step }}</li>
-                {% endfor %}
-            </ul>
-
-            <p>Ingredients</p>
-            {% for ingredient in recipe['ingredients'] %}
-                <p>
-                    <a href="/product/{{ ingredient['product_id'] }}">{{ ingredient['product_name'] }}</a>
-                    {{ ingredient['amount_available'] }}/{{ ingredient['amount_needed'] }}
-                </p>
-            {% endfor %}
+            <img src="static/assets/recipe_images/{{ recipe['recipe_image'] }}" alt="{{ recipe['recipe_image'] }}">
         </div>
     </div>
 {% endfor %}

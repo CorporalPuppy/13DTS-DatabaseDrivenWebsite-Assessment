@@ -198,7 +198,7 @@ def render_recipe(recipe_id):
 
 @app.route('/recipes')
 def render_recipes():
-    recipes_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions " \
+    recipes_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, recipes.recipe_image " \
                     "FROM recipes"
     row_recipes = execute_database_query(DATABASE, recipes_query, row_factory_mode=True)  # contains all the recipes
 

@@ -214,7 +214,14 @@ def render_recipes():
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
-    return render_template('recipes.html', recipes=recipes)
+    # pass the headings for the main details
+    headers = []
+    for key in recipes[0].keys():
+        key = key.replace("recipe_", "")
+        key = key.title().strip()
+        headers.append(key)
+
+    return render_template('recipes.html', recipes=recipes, recipe_headers=headers)
 
 
 @app.route('/login', methods=['GET', 'POST'])

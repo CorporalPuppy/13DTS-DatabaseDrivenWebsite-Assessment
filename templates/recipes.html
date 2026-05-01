@@ -1,6 +1,22 @@
 {% extends 'base.html' %}
 
 {% block main %}
+<table>
+<tr>
+    {% for header in recipe_headers %}
+        <th>{{ header }}</th>
+    {% endfor %}
+</tr>
+{% for recipe in recipes %}
+    <tr>
+    {% for key,value in recipe.items() %}
+        <td>{{ value }}</td>
+    {% endfor %}
+    </tr>
+{% endfor %}
+</table>
+
+
 <div class="products">
 {% for recipe in recipes %}
     <div class="product-box">
@@ -24,4 +40,6 @@
     </div>
 {% endfor %}
 </div>
+
+
 {% endblock %}

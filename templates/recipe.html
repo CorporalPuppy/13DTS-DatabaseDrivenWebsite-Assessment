@@ -1,28 +1,28 @@
 {% extends 'base.html' %}
 
 {% block main %}
-<div class="pagehead">
-    <div class="product-box-info">
-        <p>Instructions: </p>
-        <ul>
-            {% for step in recipe['instructions'] %}
-                <li>{{ step }}</li>
-            {% endfor %}
-        </ul>
-
-        <p>Ingredients</p>
-        {% for ingredient in recipe['ingredients'] %}
-            <p>
-                <a href="/product/{{ ingredient['product_id'] }}">{{ ingredient['product_name'] }}</a>
-                {{ ingredient['amount_available'] }}/{{ ingredient['amount_needed'] }}
-            </p>
-        {% endfor %}
+<div class="container">
+    <div class="pagehead">
+        <h1>{{ recipe["recipe_name"] }}</h1>
     </div>
 
-    <div>
-        <h3 class="product-box-heading">{{ recipe['recipe_name'] }}</h3>
-        <img src="/static/assets/recipe_images/{{ recipe['recipe_image'] }}" alt="{{ recipe['recipe_image'] }}">
+    <div class="row">
+        <div class="span8">
+            <table class="table table-bordered table-responsive-flex">
+                <tbody>
+                {% for key, value in recipe.items() %}
+                    <tr>
+                    <td>{{ key }}</td>
+                    <td>{{ value }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="span4">
+            <img class="app-logo" src="/static/assets/recipe_images/{{ recipe['recipe_image'] }}"
+        </div>
     </div>
-    
 </div>
 {% endblock %}

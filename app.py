@@ -193,7 +193,16 @@ def render_recipe(recipe_id):
     recipe['instructions'] = eval(recipe['instructions'])
     recipe['ingredients'] = list_ingredients(recipe_id)
 
-    return render_template('recipe.html', recipe=recipe)
+    # create a new key,value with proper header names
+    # pass the headings for the main details
+    headers = {}
+    for key in recipe.keys():
+        new_key = key.replace("recipe_", "")
+        new_key = new_key.title().strip()
+        headers[key] = new_key
+    recipe['headers'] = headers
+
+    return render_template('recipe.html', recipe=recipe, headers=headers)
 
 
 @app.route('/recipes')
@@ -214,14 +223,7 @@ def render_recipes():
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
-    # pass the headings for the main details
-    headers = []
-    for key in recipes[0].keys():
-        key = key.replace("recipe_", "")
-        key = key.title().strip()
-        headers.append(key)
-
-    return render_template('recipes.html', recipes=recipes, recipe_headers=headers)
+    return render_template('recipes.html', recipes=recipes)
 
 
 @app.route('/login', methods=['GET', 'POST'])

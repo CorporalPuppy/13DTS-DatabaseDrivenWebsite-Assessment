@@ -6,7 +6,7 @@
 }
 
 body {
-    background-color: rgba(236, 240, 241, 1.0);
+    background-color: white;
 }
 
 .container {
@@ -181,10 +181,6 @@ a, a:visited {
     width: 100%;
 }
 
-table {
-    border-collapse: collapse;
-}
-
 .cart-table > thead {
     font-weight: bold;
 }
@@ -284,4 +280,14 @@ table {
 
 .right_grid {
     width: 324px
+}
+
+.table_details{
+    border-radius: 10px;
+    width: 100%;
+}
+
+table, th, td {
+    border-collapse: collapse;
+    border: 1px solid black;
 }

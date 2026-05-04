@@ -283,12 +283,25 @@ a, a:visited {
 }
 
 .table_details{
-    border-radius: 10px;
     width: 100%;
 }
 
 .table_details th, .table_details td {
     border-collapse: collapse;
     border: 1px solid black;
+    padding: 5px;
 }
 
+.table_details td ol {
+    /* Pulls the numbers inside the content box so they don't hang left */
+    list-style-position: inside;
+    /* Removes default browser indentation */
+    padding-left: 0;
+    margin-top: 0;
+    /* Ensures text aligns with the top of the header */
+    vertical-align: top;
+}
+
+.table_details td {
+    vertical-align: top; /* Align list content with the "Instructions" header */
+}

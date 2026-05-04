@@ -12,9 +12,26 @@
                 <tbody>
                 {% for key, value in recipe.items() %}
                     <tr>
-                    <td>{{ key.replace("recipe_", "").title().strip() }}</td>
-                    <td>{{ value }}</td>
+                    {% if key != "recipe_image" and key != "recipe_id" and key!= "headers"%}
+                        <th>{{ key.replace("recipe_", "").title().strip() }}</th>
+
+                        {% if key == 'instructions'%}
+                            <td><ol>
+                            {% for step in value %}
+                                <li>{{ step }}</li>
+                            {% endfor %}
+                            </ol></td>
+                        {% elif key == 'ingredients'%}
+                            <td>
+                            {% for product in value %}
+                                <p><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> {{ product['amount_available'] }}/{{ product['amount_needed'] }}</p>
+                            {% endfor %}
+                            </td>
+                        {% else %}
+                            <td>{{ value }}</td>
+                        {% endif %}
                     </tr>
+                    {% endif %}
                 {% endfor %}
                 </tbody>
             </table>

@@ -287,23 +287,8 @@ a, a:visited {
     width: 100%;
 }
 
-table, th, td {
+.table_details th, .table_details td {
     border-collapse: collapse;
     border: 1px solid black;
 }
 
-textarea {
-    width: 100%;
-}
-
-.ingredient_selection {
-    display: flex;
-}
-
-.ingredient_selection label {
-    width: 80%;
-}
-
-.ingredient_selection input {
-    width: 20%;
-}

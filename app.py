@@ -179,18 +179,37 @@ def render_new_products():
 
 @app.route('/recipes/new', methods=["GET", "POST"])
 def render_new_recipes():
-    if request.method == "POST":
-        recipe_name_entered = request.form.get('recipe_name')
-        instructions_entered = request.form.get("instructions_entered")
-
-        instructions_entered = instructions_entered.replace("\r", "")
-        instructions_entered = instructions_entered.split("\n")
-        x = request.form.get('checkbox')
-        print(x)
-        return redirect("/")
-
     products_query = "SELECT product_id, product_name FROM products"
     products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
+
+    if request.method == "POST":
+        recipe_name_entered = request.form.get('recipe_name_entered')
+        instructions_entered = request.form.get("instructions_entered")  # a string with \r\n to separate them
+        image_uploaded = request.form.get('image_entered')  # returns the file name with extension
+
+        # get ingredients
+        ingredients_entered = []
+        for product in products:
+            if request.form.get(f"{product['product_id']}") is None:
+                print('notice: nothing')
+                print(request.form.get(f"{product['product_id']}_amount"))
+            else:
+                # revert to default 1 amount if none specified (left empty)
+
+                amount_entered = request.form.get(f"{product['product_id']}_amount")
+                ingredient = {"product_id": product['product_id'], "amount": amount_entered}
+                ingredients_entered.append(ingredient)
+
+        # convert instructions into a list
+        instructions_entered = instructions_entered.replace("\r", "")
+        instructions_entered = instructions_entered.split("\n")
+
+        print(recipe_name_entered)
+        print(instructions_entered)
+        print(image_uploaded)
+        print(ingredients_entered)
+        return redirect("/")
+
     return render_template('new_recipe.html', products=products)
 
 

@@ -305,3 +305,11 @@ a, a:visited {
 .table_details td {
     vertical-align: top; /* Align list content with the "Instructions" header */
 }
+
+.table_view {
+    width: 100%;
+}
+
+.table_view td{
+    padding: 5px;
+}

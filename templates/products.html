@@ -1,14 +1,18 @@
 {% extends 'base.html' %}
 
 {% block main %}
-    <div class="products">
+    <table class="table_view">
+    <tr>
+        <th>Name</th>
+        <th>Quantity</th>
+        <th>Category</th>
+    </tr>
     {% for product in products %}
-        <div class="product-box">
-        <h3 class="product-box-heading"><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a></h3>
-        <p><strong>Category: </strong>{{ product['category_name'] }}</p>
-        <p><strong>Quantity: </strong>{{ product['quantity'] }}</p>
-        <p><strong>Size: </strong>{{ product['size'] }}g</p>
-        </div>
+        <tr>
+            <td><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a></td>
+            <td>{{ product['quantity'] }}</td>
+            <td>{{ product['category_name'] }}</td>
+        </tr>
     {% endfor %}
-    </div>
+    </table>
 {% endblock %}

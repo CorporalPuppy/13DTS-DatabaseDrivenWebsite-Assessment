@@ -131,7 +131,14 @@ def render_products():
                          "products.product_id, products.product_name, products.quantity, products.size, " \
                          "categories.category_id, categories.category_name " \
                          "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id"
-    products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
+    row_products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
+
+    # convert sqlite3 row objects into python obj dictionary
+    products = []
+    for product in row_products:
+        modded_row = convert_row_obj(product)
+        products.append(modded_row)
+
     return render_template('products.html', products=products)
 
 

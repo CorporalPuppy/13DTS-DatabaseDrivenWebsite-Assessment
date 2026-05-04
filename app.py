@@ -150,7 +150,11 @@ def render_product(product_id):
                          "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id " \
                          "WHERE product_id=?"
     product = execute_database_query(DATABASE, list_product_query, (product_id,), row_factory_mode=True, fetch_one=True)
-    return render_template('product.html', product=product)
+
+    # convert sqlite 3 row objects into python obj dictionary
+    product = convert_row_obj(product)
+    headers = ["Quantity", "Average Size", "Food Category"]
+    return render_template('product.html', product=product, headers=headers)
 
 
 @app.route('/products/new', methods=['GET', 'POST'])

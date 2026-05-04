@@ -243,7 +243,16 @@ def render_recipe(recipe_id):
         headers[key] = new_key
     recipe['headers'] = headers
 
-    return render_template('recipe.html', recipe=recipe, headers=headers)
+    # check if we can craft recipe
+    craftable = False
+    craftable_point = 0
+    for product in recipe['ingredients']:
+        if product['amount_available'] >= product['amount_needed']:
+            craftable_point += 1
+    if craftable_point == len(recipe['ingredients']):
+        craftable = True
+
+    return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable)
 
 
 @app.route('/recipes')

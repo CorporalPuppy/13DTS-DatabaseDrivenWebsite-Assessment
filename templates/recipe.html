@@ -33,6 +33,16 @@
                     </tr>
                     {% endif %}
                 {% endfor %}
+                <tr>
+                    <th>Status</th>
+                    {% if craftable %}
+                        <td><form method="post">
+                            <input type="submit" value="Craft">
+                        </form></td>
+                    {% else %}
+                        <td style="background-color: red"></td>
+                    {% endif %}
+                </tr>
                 </tbody>
             </table>
         </div>

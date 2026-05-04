@@ -225,7 +225,7 @@ def render_new_recipes():
     return render_template('new_recipe.html', products=products)
 
 
-@app.route('/recipe/<recipe_id>')
+@app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
     recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, recipes.recipe_image " \
                     "FROM recipes WHERE recipes.recipe_id=?"
@@ -252,6 +252,15 @@ def render_recipe(recipe_id):
     if craftable_point == len(recipe['ingredients']):
         craftable = True
 
+    if request.method == 'POST':
+        # subtract products
+        # credit to: https://www.sqlitetutorial.net/sqlite-update/
+        for product in recipe['ingredients']:
+            new_quantity = product['amount_available'] - product['amount_needed']
+            update_query = "UPDATE products SET quantity=? WHERE product_id=?"
+            # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
+            execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), insert_mode=True)
+        return redirect('/recipes')
     return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable)
 
 

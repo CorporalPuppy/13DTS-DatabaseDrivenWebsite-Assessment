@@ -291,3 +291,19 @@ table, th, td {
     border-collapse: collapse;
     border: 1px solid black;
 }
+
+textarea {
+    width: 100%;
+}
+
+.ingredient_selection {
+    display: flex;
+}
+
+.ingredient_selection label {
+    width: 80%;
+}
+
+.ingredient_selection input {
+    width: 20%;
+}

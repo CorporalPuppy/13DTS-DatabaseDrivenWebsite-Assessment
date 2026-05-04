@@ -177,8 +177,18 @@ def render_new_products():
     return render_template('new_product.html', categories=categories)
 
 
-@app.route('/recipes/new')
+@app.route('/recipes/new', methods=["GET", "POST"])
 def render_new_recipes():
+    if request.method == "POST":
+        recipe_name_entered = request.form.get('recipe_name')
+        instructions_entered = request.form.get("instructions_entered")
+
+        instructions_entered = instructions_entered.replace("\r", "")
+        instructions_entered = instructions_entered.split("\n")
+        x = request.form.get('checkbox')
+        print(x)
+        return redirect("/")
+
     products_query = "SELECT product_id, product_name FROM products"
     products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
     return render_template('new_recipe.html', products=products)

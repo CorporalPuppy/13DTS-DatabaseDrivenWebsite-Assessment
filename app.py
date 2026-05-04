@@ -190,24 +190,36 @@ def render_new_recipes():
         # get ingredients
         ingredients_entered = []
         for product in products:
-            if request.form.get(f"{product['product_id']}") is None:
-                print('notice: nothing')
-                print(request.form.get(f"{product['product_id']}_amount"))
-            else:
-                # revert to default 1 amount if none specified (left empty)
-
+            if request.form.get(f"{product['product_id']}") is not None:
                 amount_entered = request.form.get(f"{product['product_id']}_amount")
+                # revert to default 1 amount if none specifed
+                if amount_entered < 1:
+                    amount_entered = 1
                 ingredient = {"product_id": product['product_id'], "amount": amount_entered}
                 ingredients_entered.append(ingredient)
 
         # convert instructions into a list
         instructions_entered = instructions_entered.replace("\r", "")
         instructions_entered = instructions_entered.split("\n")
+        # convert instructions list into a string form
+        instructions_entered = str(instructions_entered)
 
-        print(recipe_name_entered)
-        print(instructions_entered)
-        print(image_uploaded)
-        print(ingredients_entered)
+        # insert recipe
+        insert_recipe_query = "INSERT INTO recipes (recipe_name, instructions, recipe_image) " \
+                              "VALUES (?,?,?)"
+        execute_database_query(DATABASE, insert_recipe_query,
+                               (recipe_name_entered, instructions_entered, image_uploaded), insert_mode=True)
+        # get the recipe_id
+        latest_recipe_query = "SELECT recipe_id FROM recipes ORDER BY recipe_id DESC"
+        latest_recipe = execute_database_query(DATABASE, latest_recipe_query, fetch_one=True, row_factory_mode=True)
+
+        # insert ingredients
+        for ingredient in ingredients_entered:
+            insert_ingredients_query = "INSERT INTO recipe_ingredients (fk_recipe_id, fk_product_id, amount) " \
+                                       "VALUES (?,?,?)"
+            execute_database_query(DATABASE, insert_ingredients_query,
+                                   (latest_recipe["recipe_id"], ingredient['product_id'], ingredient['amount']),
+                                   insert_mode=True)
         return redirect("/")
 
     return render_template('new_recipe.html', products=products)

@@ -27,6 +27,19 @@
         </div>
     </nav>
 
+    <!-- Credit to: https://www.geeksforgeeks.org/python/flask-message-flashing/ -->
+    {% with messages = get_flashed_messages()%}
+        {% if messages%}
+            <div class="popup container">
+                <h3>Notification:</h3>
+                {% for message in messages%}
+                    <p>{{message}}</p>
+                {%endfor%}
+            </div>
+        {%endif%}
+    {%endwith%}
+
+
     <div class="container">
         <main>
             {% block main %}
@@ -34,15 +47,6 @@
         </main>
     </div>
 
-    <!-- Credit to: https://www.geeksforgeeks.org/python/flask-message-flashing/ -->
-    <div class="popup">
-        {% with messages = get_flashed_messages()%}
-            {% if messages%}
-                {% for message in messages%}
-                    <p>{{message}}</p>
-                {%endfor%}
-            {%endif%}
-        {%endwith%}
-    </div>
+
 </body>
 </html>

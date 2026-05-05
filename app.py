@@ -148,6 +148,7 @@ def render_product(product_id):
     if request.method == 'POST':
         # check if user is logged in
         if not is_logged_in():
+            flash("Only users can change product values")
             return redirect("/login?message=login+before+you+can+change+values")
         # change values
 
@@ -180,6 +181,7 @@ def render_new_products():
         results = execute_database_query(DATABASE, products_query, (product_name_entered,))
         for row in results:
             if row[0] == product_name_entered:
+                flash(f"{product_name_entered} already exists")
                 return redirect('/new_entries?error=product+already+exists')
 
         insert_new_product_query = "INSERT INTO products (product_name, fk_category_id, quantity, size)" \
@@ -187,7 +189,7 @@ def render_new_products():
         execute_database_query(DATABASE, insert_new_product_query,
                                (product_name_entered, category_id_entered,
                                 product_quantity_entered, average_size_entered), insert_mode=True)
-
+        flash(f"{product_name_entered} has been added to the index")
         return redirect('/products')
 
     category_query = "SELECT category_id, category_name FROM categories"
@@ -239,6 +241,7 @@ def render_new_recipes():
             execute_database_query(DATABASE, insert_ingredients_query,
                                    (latest_recipe["recipe_id"], ingredient['product_id'], ingredient['amount']),
                                    insert_mode=True)
+        flash(f"{recipe_name_entered} has been added to the index")
         return redirect("/")
 
     return render_template('new_recipe.html', products=products, is_logged_in=is_logged_in())
@@ -279,8 +282,8 @@ def render_recipe(recipe_id):
             update_query = "UPDATE products SET quantity=? WHERE product_id=?"
             # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
             execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), insert_mode=True)
+        flash(f"{recipe['recipe_name']} has been crafted")
         return redirect('/recipes')
-    flash("entered recipe yippeee")
     return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable,
                            is_logged_in=is_logged_in())
 
@@ -313,6 +316,7 @@ def render_login_page():
             or stays in the page indicating some form of error
     """
     if is_logged_in():
+        flash("Already logged-in")
         return redirect('/?error=already+logged+in')
 
     if request.method == "POST":
@@ -324,10 +328,12 @@ def render_login_page():
         try:
             user_id, user_email, user_firstname, user_password, is_admin = matching_users
         except IndexError:
+            flash(f"An an account with {email_entered} does not exist")
             return redirect("/login?error=email+or+password+do+not+match")
 
         # add match password checking
         if not bcrypt.check_password_hash(user_password, password_entered):
+            flash("Password is incorrect")
             return redirect("/login?error=email+or+password+do+not+match")
 
         session['user_id'] = user_id
@@ -338,6 +344,7 @@ def render_login_page():
         else:
             session['is_admin'] = False
 
+        flash(f"Welcome {session['user_firstname']}")
         return redirect("/")
     return render_template('login.html', is_logged_in=is_logged_in())
 
@@ -352,8 +359,10 @@ def render_signup_page():
         password2_entered = request.form.get('password2_entered')
 
         if password1_entered != password2_entered:
+            flash("Passwords do not match")
             return redirect("/signup?error=passwords+do+not+match")
         if len(password1_entered) < 8:
+            flash("Length of password must be at least 8 characters long")
             return redirect("/signup?error=must+contain+at+least+9characters")
 
         check_query = "SELECT user_email FROM users WHERE user_email=?"
@@ -361,6 +370,7 @@ def render_signup_page():
         email, = matched_user_email
 
         if email == email_entered:
+            flash(f"An account with {email_entered} already exists")
             return redirect("/signup?error=account+already+exists")
 
         hashed_password = bcrypt.generate_password_hash(password1_entered)
@@ -368,6 +378,7 @@ def render_signup_page():
         execute_database_query(DATABASE, signup_query,
                                (first_name_entered, last_name_entered, email_entered, hashed_password),
                                insert_mode=True)
+        flash(f"An account with {email_entered} has been created. Log in to continue")
         return redirect("/login")
     return render_template('signup.html', is_logged_in=is_logged_in())
 
@@ -375,6 +386,7 @@ def render_signup_page():
 @app.route("/logout")
 def logout():
     session.clear()
+    flash("Logged out user")
     return redirect("/?message=see+you+next+time")
 
 

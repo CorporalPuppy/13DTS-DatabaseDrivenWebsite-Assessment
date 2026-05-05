@@ -34,5 +34,15 @@
         </main>
     </div>
 
+    <!-- Credit to: https://www.geeksforgeeks.org/python/flask-message-flashing/ -->
+    <div class="popup">
+        {% with messages = get_flashed_messages()%}
+            {% if messages%}
+                {% for message in messages%}
+                    <p>{{message}}</p>
+                {%endfor%}
+            {%endif%}
+        {%endwith%}
+    </div>
 </body>
 </html>

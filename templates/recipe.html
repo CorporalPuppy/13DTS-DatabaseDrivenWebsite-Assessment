@@ -36,9 +36,11 @@
                 <tr>
                     <th>Status</th>
                     {% if craftable %}
-                        <td><form method="post">
-                            <input type="submit" value="Craft">
-                        </form></td>
+                        <td>
+                            <form method="post">
+                                <button type="submit">Craft</button>
+                            </form>
+                        </td>
                     {% else %}
                         <td>Not Craftable</td>
                     {% endif %}

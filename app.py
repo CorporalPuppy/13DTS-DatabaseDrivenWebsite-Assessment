@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session, flash
 
 import sqlite3
 from sqlite3 import Error
@@ -280,6 +280,7 @@ def render_recipe(recipe_id):
             # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
             execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), insert_mode=True)
         return redirect('/recipes')
+    flash("entered recipe yippeee")
     return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable,
                            is_logged_in=is_logged_in())
 
@@ -301,7 +302,6 @@ def render_recipes():
         # final modded_row layout
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
-
     return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in())
 
 

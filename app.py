@@ -148,7 +148,9 @@ def render_product(product_id):
     if request.method == 'POST':
         # check if user is logged in
         if not is_logged_in():
-            return redirect("/login")
+            return redirect("/login?message=login+before+you+can+change+values")
+        # change values
+
 
     list_product_query = "SELECT " \
                          "products.product_id, products.product_name, products.quantity, products.size, " \
@@ -317,10 +319,10 @@ def render_login_page():
         email_entered = request.form.get("email_entered").strip().lower()
         password_entered = request.form.get("password_entered")
 
-        query = "SELECT user_id, user_email, user_firstname, user_password FROM users WHERE user_email=?"
+        query = "SELECT user_id, user_email, user_firstname, user_password, is_admin FROM users WHERE user_email=?"
         matching_users = execute_database_query(DATABASE, query, (email_entered,), fetch_one=True)
         try:
-            user_id, user_email, user_firstname, user_password = matching_users
+            user_id, user_email, user_firstname, user_password, is_admin = matching_users
         except IndexError:
             return redirect("/login?error=email+or+password+do+not+match")
 
@@ -331,6 +333,10 @@ def render_login_page():
         session['user_id'] = user_id
         session['user_email'] = user_email
         session['user_firstname'] = user_firstname
+        if is_admin == 1:
+            session['is_admin'] = True
+        else:
+            session['is_admin'] = False
 
         return redirect("/")
     return render_template('login.html', is_logged_in=is_logged_in())

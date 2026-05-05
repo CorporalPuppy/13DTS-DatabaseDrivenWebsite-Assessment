@@ -9,20 +9,23 @@
     <div class="row">
         <div class="left_grid">
             <table class="table_details">
+
                 <tbody>
                 <!-- Credit to: https://www.geeksforgeeks.org/python/iterate-python-dictionary-using-enumerate-function/  -->
                 {% for key, value in product.items() %}
                     {% if key != "product_id" and key != "category_id" %}
                         <tr>
-                        {% if key == "category_name" %}
-                            <th>{{ key.replace("_name","").title() }}</th>
-                        {% else %}
-                            <th>{{ key.replace("product_","").title() }}</th>
-                        {% endif %}
+                            {% if key == "category_name" %}
+                                <th>{{ key.replace("_name","").title() }}</th>
+                            {% else %}
+                                <th>{{ key.replace("product_","").title() }}</th>
+                            {% endif %}
+
                             <td>{{ value }}</td>
                         </tr>
                     {% endif %}
                 {% endfor %}
+
                 <tr>
                     <th>Settings</th>
                     <td>

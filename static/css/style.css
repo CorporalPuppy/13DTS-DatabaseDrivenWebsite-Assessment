@@ -146,7 +146,7 @@ a, a:visited {
     text-align: right;
 }
 
-.myform {
+.my_form {
     width: 80%;
     margin: auto;
     padding-top: 3rem;
@@ -251,7 +251,7 @@ a, a:visited {
     }
 }
 
-.pagehead {
+.page_head {
     /* div container for the header information in recipe.html */
     display: flex;
     gap: 10px;

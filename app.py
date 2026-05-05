@@ -98,7 +98,7 @@ def list_ingredients(recipe_id):
     """
     compiles all related ingredients and its information into a python list object
     :param recipe_id: contains the recipe that we are compiling for
-    :return: returns a list of dictionary each representing an ingredient in the reipe
+    :return: returns a list of dictionary each representing an ingredient in the recipe
     """
     # get all related products/ingredients to the recipe
     recipe_ingredients_query = "SELECT " \
@@ -203,10 +203,10 @@ def render_new_recipes():
         for product in products:
             if request.form.get(f"{product['product_id']}") is not None:
                 amount_entered = request.form.get(f"{product['product_id']}_amount")
-                # revert to default 1 amount if none specifed
-                if amount_entered < 1:
+                # revert to default 1 amount if none specified
+                if int(amount_entered) < 1:
                     amount_entered = 1
-                ingredient = {"product_id": product['product_id'], "amount": amount_entered}
+                ingredient = {"product_id": product['product_id'], "amount": int(amount_entered)}
                 ingredients_entered.append(ingredient)
 
         # convert instructions into a list
@@ -310,14 +310,16 @@ def render_login_page():
         email_entered = request.form.get("email_entered").strip().lower()
         password_entered = request.form.get("password_entered")
 
-        query = "SELECT user_id, user_email, user_firstname FROM users WHERE user_email=?"
+        query = "SELECT user_id, user_email, user_firstname, user_password FROM users WHERE user_email=?"
         matching_users = execute_database_query(DATABASE, query, (email_entered,), fetch_one=True)
         try:
-            user_id, user_email, user_firstname = matching_users
+            user_id, user_email, user_firstname, user_password = matching_users
         except IndexError:
             return redirect("/login?error=email+or+password+do+not+match")
 
         # add match password checking
+        if not bcrypt.check_password_hash(user_password, password_entered):
+            return redirect("/login?error=email+or+password+do+not+match")
 
         session['user_id'] = user_id
         session['user_email'] = user_email

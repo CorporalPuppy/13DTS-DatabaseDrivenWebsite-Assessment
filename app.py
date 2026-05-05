@@ -385,8 +385,8 @@ def render_signup_page():
 
 @app.route("/logout")
 def logout():
+    flash(f"Goodbye {session['user_firstname']}")
     session.clear()
-    flash("Logged out user")
     return redirect("/?message=see+you+next+time")
 
 

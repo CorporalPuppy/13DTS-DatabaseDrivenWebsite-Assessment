@@ -122,7 +122,7 @@ def list_ingredients(recipe_id):
 
 @app.route('/')
 def render_home_page():  # put application's code here
-    return render_template('home.html')
+    return render_template('home.html', is_logged_in=is_logged_in())
 
 
 @app.route('/products')
@@ -139,11 +139,17 @@ def render_products():
         modded_row = convert_row_obj(product)
         products.append(modded_row)
 
-    return render_template('products.html', products=products)
+    return render_template('products.html', products=products, is_logged_in=is_logged_in())
 
 
-@app.route('/product/<product_id>')
+@app.route('/product/<product_id>', methods=['GET', 'POST'])
 def render_product(product_id):
+    # user wants to update values in product
+    if request.method == 'POST':
+        # check if user is logged in
+        if not is_logged_in():
+            return redirect("/login")
+
     list_product_query = "SELECT " \
                          "products.product_id, products.product_name, products.quantity, products.size, " \
                          "categories.category_id, categories.category_name " \
@@ -154,7 +160,7 @@ def render_product(product_id):
     # convert sqlite 3 row objects into python obj dictionary
     product = convert_row_obj(product)
     headers = ["Quantity", "Average Size", "Food Category"]
-    return render_template('product.html', product=product, headers=headers)
+    return render_template('product.html', product=product, headers=headers, is_logged_in=is_logged_in())
 
 
 @app.route('/products/new', methods=['GET', 'POST'])
@@ -185,7 +191,7 @@ def render_new_products():
     category_query = "SELECT category_id, category_name FROM categories"
     categories = execute_database_query(DATABASE, category_query)
 
-    return render_template('new_product.html', categories=categories)
+    return render_template('new_product.html', categories=categories, is_logged_in=is_logged_in())
 
 
 @app.route('/recipes/new', methods=["GET", "POST"])
@@ -233,7 +239,7 @@ def render_new_recipes():
                                    insert_mode=True)
         return redirect("/")
 
-    return render_template('new_recipe.html', products=products)
+    return render_template('new_recipe.html', products=products, is_logged_in=is_logged_in())
 
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
@@ -272,7 +278,8 @@ def render_recipe(recipe_id):
             # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
             execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), insert_mode=True)
         return redirect('/recipes')
-    return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable)
+    return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable,
+                           is_logged_in=is_logged_in())
 
 
 @app.route('/recipes')
@@ -293,7 +300,7 @@ def render_recipes():
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
-    return render_template('recipes.html', recipes=recipes)
+    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in())
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -326,7 +333,7 @@ def render_login_page():
         session['user_firstname'] = user_firstname
 
         return redirect("/")
-    return render_template('login.html')
+    return render_template('login.html', is_logged_in=is_logged_in())
 
 
 @app.route('/signup', methods=['GET', 'POST'])
@@ -356,7 +363,13 @@ def render_signup_page():
                                (first_name_entered, last_name_entered, email_entered, hashed_password),
                                insert_mode=True)
         return redirect("/login")
-    return render_template('signup.html')
+    return render_template('signup.html', is_logged_in=is_logged_in())
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/?message=see+you+next+time")
 
 
 # MAIN

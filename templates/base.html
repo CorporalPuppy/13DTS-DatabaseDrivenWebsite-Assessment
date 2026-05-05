@@ -17,7 +17,12 @@
                 <a href="/products">Products</a>
                 <a href="/recipes">Recipes</a>
                 <a href="/login">Login</a>
-                <a href="/signup">Signup</a>
+                {% if is_logged_in %}
+                    <a href="/logout">Logout</a>
+                {% else %}
+                    <a href="/signup">Signup</a>
+                {% endif %}
+
             </div>
         </div>
     </nav>

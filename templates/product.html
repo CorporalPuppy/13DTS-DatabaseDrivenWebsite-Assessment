@@ -9,7 +9,6 @@
     <div class="row">
         <div class="left_grid">
             <table class="table_details">
-
                 <tbody>
                 <!-- Credit to: https://www.geeksforgeeks.org/python/iterate-python-dictionary-using-enumerate-function/  -->
                 {% for key, value in product.items() %}
@@ -22,20 +21,15 @@
                             {% endif %}
 
                             <td>{{ value }}</td>
-                        <!-- Credit to: https://codepen.io/yatil/pen/GpPOdB -->
-                            <td>
-                                <form method="post"><input type="submit" value="Edit"></form>
-                            </td>
+
+                            {% if is_logged_in %}
+                                <td>
+                                    <form method="get" action="/product/update/{{ key }}"><input type="submit" value="Edit"></form>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endif %}
                 {% endfor %}
-
-                <tr>
-                    <th>Settings</th>
-                    <td>
-                        <form method="post"><input type="submit" value="Update Values"></form>
-                    </td>
-                </tr>
                 </tbody>
             </table>
         </div>

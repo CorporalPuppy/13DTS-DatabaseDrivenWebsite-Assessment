@@ -144,15 +144,6 @@ def render_products():
 
 @app.route('/product/<product_id>', methods=['GET', 'POST'])
 def render_product(product_id):
-    # user wants to update values in product
-    if request.method == 'POST':
-        # check if user is logged in
-        if not is_logged_in():
-            flash("Only users can change product values")
-            return redirect("/login?message=login+before+you+can+change+values")
-        # change values
-
-
     list_product_query = "SELECT " \
                          "products.product_id, products.product_name, products.quantity, products.size, " \
                          "categories.category_id, categories.category_name " \
@@ -196,6 +187,12 @@ def render_new_products():
     categories = execute_database_query(DATABASE, category_query)
 
     return render_template('new_product.html', categories=categories, is_logged_in=is_logged_in())
+
+
+@app.route('/product/update/<field>')
+def render_update_products(field):
+    print(field)
+    return render_template('update_product.html')
 
 
 @app.route('/recipes/new', methods=["GET", "POST"])

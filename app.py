@@ -216,19 +216,29 @@ def render_update_products(product_id, field):
 
     # get all categories to display excluding current category
     categories_query = "SELECT * FROM categories WHERE category_id != ?"
-    row_categories = execute_database_query(DATABASE, categories_query, (product['category_id'],), row_factory_mode=True)
+    row_categories = execute_database_query(DATABASE, categories_query, (product['category_id'],),
+                                            row_factory_mode=True)
     # convert sqlite row objects to python objects
     categories = []
     for category in row_categories:
         categories.append(convert_row_obj(category))
-    print(categories)
+
+    # handle post request to update values
     if request.method == 'POST':
+        input_update = request.form.get(f"{field}_entered")
         if type_of == 'number':
             input_update = int(request.form.get(f"{field}_entered"))
-        input_update = request.form.get(f"{field}_entered")
+        if field == 'category_name':
+            input_update = int(request.form.get(f"category_id_entered"))
 
-        update_query = f"UPDATE products SET {field}=? WHERE product_id=?"
-        execute_database_query(DATABASE, update_query, (field,), insert_mode=True)
+
+        print(input_update)
+        if table_name == 'categories':
+            update_query = f"UPDATE products SET fk_category_id=? WHERE product_id=?"
+            execute_database_query(DATABASE, update_query, (input_update, product_id), insert_mode=True)
+        else:
+            update_query = f"UPDATE products SET {field}=? WHERE product_id=?"
+            execute_database_query(DATABASE, update_query, (input_update, product_id), insert_mode=True)
 
         flash(f"Updated {field} to ")
         return redirect(f'/product/{product_id}')

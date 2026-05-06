@@ -1,5 +1,20 @@
 {% extends 'base.html' %}
 
 {% block main %}
-    <h1>What the hell</h1>
+    {% set styled_field = field.replace("product_", "").title() %}
+
+    <h2>Change <a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> {{ styled_field }}</h2>
+
+    <form class="my_form" method="post">
+    <div class="form-group">
+        <div class="form-label">{{ styled_field }}</div>
+        <div class="form-element"><input type="{{ type_of }}" name="{{ field }}_entered"></div>
+    </div>
+
+    <div class="form-group">
+        <div class="form-label"></div>
+        <div class="form-element"><input type="submit" value="Submit"></div>
+    </div>
+
+    </form>
 {% endblock %}

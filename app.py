@@ -189,10 +189,37 @@ def render_new_products():
     return render_template('new_product.html', categories=categories, is_logged_in=is_logged_in())
 
 
-@app.route('/product/update/<field>')
-def render_update_products(field):
-    print(field)
-    return render_template('update_product.html')
+@app.route('/product/update/<product_id>/<field>', methods=['GET', 'POST'])
+def render_update_products(product_id, field):
+    # get product details just for viewing purposes
+    product_name_query = "SELECT product_id, product_name FROM products WHERE product_id=?"
+    product = execute_database_query(DATABASE, product_name_query, (product_id,),
+                                     fetch_one=True, row_factory_mode=True)
+
+    # get the field type of the field updated
+    # remember to include other tables when needed
+    type_of_query = f"SELECT typeof({field}) FROM products " \
+                    f"INNER JOIN categories ON categories.category_id = products.fk_category_id"
+    type_of = execute_database_query(DATABASE, type_of_query, fetch_one=True)
+    if type_of[0] == "integer":
+        type_of = 'number'
+    else:
+        type_of = 'text'
+
+
+
+    if request.method == 'POST':
+        if type_of == 'number':
+            input_update = int(request.form.get(f"{field}_entered"))
+        input_update = request.form.get(f"{field}_entered")
+
+        update_query = f"UPDATE products SET {field}=? WHERE product_id=?"
+        !!!execute_database_query(DATABASE, update_query, (field,), insert_mode=True)
+
+        flash(f"Updated {field} to ")
+        return redirect(f'/product/{product_id}')
+
+    return render_template('update_product.html', field=field, product=product, type_of=type_of)
 
 
 @app.route('/recipes/new', methods=["GET", "POST"])
@@ -247,7 +274,7 @@ def render_new_recipes():
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
     recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, recipes.recipe_image " \
-                    "FROM recipes WHERE recipes.recipe_id=?"
+                   "FROM recipes WHERE recipes.recipe_id=?"
     recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
     recipe = convert_row_obj(recipe)
     recipe['instructions'] = eval(recipe['instructions'])

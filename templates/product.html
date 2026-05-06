@@ -20,7 +20,11 @@
                                 <th>{{ key.replace("product_","").title() }}</th>
                             {% endif %}
 
-                            <td>{{ value }}</td>
+                            {% if key == 'size' %}
+                                <td>{{ value }}g</td>
+                            {% else %}
+                                <td>{{ value }}</td>
+                            {% endif %}
 
                             {% if is_logged_in %}
                                 <td>

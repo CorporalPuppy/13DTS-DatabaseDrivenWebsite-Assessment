@@ -2,14 +2,14 @@
 
 {% block main %}
     {% set styled_field = field.replace("product_", "").title() %}
-
+    {% set styled_field = styled_field.replace("_", " ").title() %}
     <h2>Change <a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> {{ styled_field }}</h2>
 
 
     <form class="my_form" method="post">
         {% if field == 'category_name' %}
             <div class="form-group">
-                <div class="form-label">Category</div>
+                <div class="form-label">New Category</div>
                 <div class='form-element'>
                     <select name="category_id_entered">
                         {% for category in categories %}
@@ -20,7 +20,7 @@
             </div>
         {% else %}
             <div class="form-group">
-                <div class="form-label">{{ styled_field }}</div>
+                <div class="form-label">New {{ styled_field }}</div>
                 <div class="form-element"><input type="{{ type_of }}" name="{{ field }}_entered"></div>
             </div>
         {% endif %}

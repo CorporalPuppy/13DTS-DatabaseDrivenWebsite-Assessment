@@ -33,18 +33,20 @@
                     </tr>
                     {% endif %}
                 {% endfor %}
-                <tr>
-                    <th>Status</th>
-                    {% if craftable %}
-                        <td>
-                            <form method="post">
-                                <button type="submit">Craft</button>
-                            </form>
-                        </td>
-                    {% else %}
-                        <td>Not Craftable</td>
-                    {% endif %}
-                </tr>
+                {% if is_logged_in %}
+                    <tr>
+                        <th>Status</th>
+                        {% if craftable %}
+                            <td>
+                                <form method="post">
+                                    <button type="submit">Craft</button>
+                                </form>
+                            </td>
+                        {% else %}
+                            <td>Not Craftable</td>
+                        {% endif %}
+                    </tr>
+                {% endif %}
                 </tbody>
             </table>
         </div>

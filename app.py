@@ -191,8 +191,16 @@ def render_new_products():
 
 @app.route('/product/update/<product_id>/<field>', methods=['GET', 'POST'])
 def render_update_products(product_id, field):
+    # find out what table the field is related to
+    if "category" in field:
+        table_name = 'categories'
+    else:
+        table_name = 'products'
+
     # get product details just for viewing purposes
-    product_name_query = "SELECT product_id, product_name FROM products WHERE product_id=?"
+    product_name_query = "SELECT product_id, product_name, category_id, category_name FROM products " \
+                         "INNER JOIN categories ON products.fk_category_id = categories.category_id " \
+                         "WHERE product_id=?"
     product = execute_database_query(DATABASE, product_name_query, (product_id,),
                                      fetch_one=True, row_factory_mode=True)
 
@@ -206,20 +214,26 @@ def render_update_products(product_id, field):
     else:
         type_of = 'text'
 
-
-
+    # get all categories to display excluding current category
+    categories_query = "SELECT * FROM categories WHERE category_id != ?"
+    row_categories = execute_database_query(DATABASE, categories_query, (product['category_id'],), row_factory_mode=True)
+    # convert sqlite row objects to python objects
+    categories = []
+    for category in row_categories:
+        categories.append(convert_row_obj(category))
+    print(categories)
     if request.method == 'POST':
         if type_of == 'number':
             input_update = int(request.form.get(f"{field}_entered"))
         input_update = request.form.get(f"{field}_entered")
 
         update_query = f"UPDATE products SET {field}=? WHERE product_id=?"
-        !!!execute_database_query(DATABASE, update_query, (field,), insert_mode=True)
+        execute_database_query(DATABASE, update_query, (field,), insert_mode=True)
 
         flash(f"Updated {field} to ")
         return redirect(f'/product/{product_id}')
 
-    return render_template('update_product.html', field=field, product=product, type_of=type_of)
+    return render_template('update_product.html', field=field, product=product, type_of=type_of, categories=categories)
 
 
 @app.route('/recipes/new', methods=["GET", "POST"])

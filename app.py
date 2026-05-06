@@ -225,14 +225,14 @@ def render_update_products(product_id, field):
 
     # handle post request to update values
     if request.method == 'POST':
+        # get new value intended to be updated
         input_update = request.form.get(f"{field}_entered")
         if type_of == 'number':
             input_update = int(request.form.get(f"{field}_entered"))
         if field == 'category_name':
             input_update = int(request.form.get(f"category_id_entered"))
 
-
-        print(input_update)
+        # update values in the product table
         if table_name == 'categories':
             update_query = f"UPDATE products SET fk_category_id=? WHERE product_id=?"
             execute_database_query(DATABASE, update_query, (input_update, product_id), insert_mode=True)
@@ -240,7 +240,7 @@ def render_update_products(product_id, field):
             update_query = f"UPDATE products SET {field}=? WHERE product_id=?"
             execute_database_query(DATABASE, update_query, (input_update, product_id), insert_mode=True)
 
-        flash(f"Updated {field} to ")
+        flash(f"Updated {field}")
         return redirect(f'/product/{product_id}')
 
     return render_template('update_product.html', field=field, product=product, type_of=type_of, categories=categories)

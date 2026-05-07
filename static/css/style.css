@@ -152,6 +152,10 @@ a, a:visited {
     padding-top: 3rem;
 }
 
+.my_form textarea {
+    width: 100%;
+}
+
 .form-group {
     padding-top: 3rem;
 }

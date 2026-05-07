@@ -327,20 +327,42 @@ def render_recipe_update(recipe_id, field):
                        f"INNER JOIN recipe_ingredients ON recipes.recipe_id = recipe_ingredients.fk_recipe_id"
         input_type = execute_database_query(DATABASE, input_type_query, fetch_one=True)
         input_type = input_type[0]
-        # handle instructions being a textarea
-        if field == "instructions":
-            input_type = 'textarea'
         # change integer and text to relevant inputs
         if input_type == "integer":
             input_type = "number"
         else:
             input_type = "text"
+
+        # handle instructions being a textarea
+        if field == "instructions":
+            input_type = 'textarea'
     else:
         # handle ingredients
-        input_type = "textarea"
+        input_type = ""
+
+    # get all products
+    # credit to: https://www.sqlitetutorial.net/sqlite-left-join/
+    products_query = "SELECT products.product_id, products.product_name, " \
+                     "recipe_ingredients.fk_recipe_id, recipe_ingredients.amount " \
+                     "FROM products LEFT JOIN recipe_ingredients " \
+                     "ON products.product_id = recipe_ingredients.fk_product_id " \
+                     "AND recipe_ingredients.fk_recipe_id=?"
+    row_products = execute_database_query(DATABASE, products_query, (recipe_id,), row_factory_mode=True)
+
+    products = []
+    for product in row_products:
+        products.append(convert_row_obj(product))
+
+    # handle post request
+    if request.method == "POST":
+        # handle bookmark
+        bookmark_status = 0
+        if request.form.get("bookmark_state") is not None:
+            bookmark_status = 1
 
 
-    return render_template('update_recipe.html', field=field, recipe=recipe)
+
+    return render_template('update_recipe.html', field=field, recipe=recipe, input_type=input_type, products=products)
 
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])

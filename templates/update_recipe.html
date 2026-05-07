@@ -6,13 +6,61 @@
     <h2>Change <a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a> {{ styled_field }}</h2>
 
     <form class="my_form" method="post">
-
         <!-- Elements -->
-        <div class="form-group">
-            <div class="form-label">New {{ styled_field }}</div>
-            <div class="form-element"><input></div>
-        </div>
+        {% if field == "instructions" %}
+            <div class="form-group">
+                <div class="form-label">New {{ styled_field }} <br>Seperate steps witha new line</div>
+                <div class="form-element">
+                    <textarea name="instructions_entered"></textarea>
+                </div>
+            </div>
+        {% elif field == "bookmarked" %}
+            <div class="form-group">
+                <div class="form-label">Bookmark Status</div>
+                <div class="form-element">
+                    <input type="checkbox" name="bookmark_state">
+                </div>
+            </div>
+        {% elif field == "ingredients" %}
+            <div class="form-group">
+                <div class="form-label">Ingredients</div>
+                <div class="form-element">
+                    <table>
+                        <tr>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Amount</th>
+                        </tr>
+                        {% for product in products %}
+                            <tr>
+                                <td><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> </td>
+                                {% if product['fk_recipe_id'] is none %}
+                                    <td>
+                                        <input type="checkbox" name="{{ product['product_id'] }}_status" value="{{ product['product_id'] }}">
+                                    </td>
+                                     <td>
+                                        <input type="number" name="{{ product['product_id'] }}_amount" value="0">
+                                    </td>
+                                {% else %}
+                                    <td>
+                                        <input type="checkbox" name="{{ product['product_id'] }}_status" value="{{ product['product_id'] }}" checked>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="{{ product['product_id'] }}_amount" value="{{ product['amount'] }}">
+                                    </td>
+                                {% endif %}
 
+                            </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="form-group">
+                <div class="form-label">New {{ styled_field }}</div>
+                <div class="form-element"><input type="{{ input_type }}" required></div>
+            </div>
+        {% endif %}
         <!-- Submit -->
         <div class="form-group">
             <div class="form-label"></div>

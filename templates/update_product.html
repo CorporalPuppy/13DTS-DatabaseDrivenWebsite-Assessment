@@ -11,7 +11,7 @@
             <div class="form-group">
                 <div class="form-label">New Category</div>
                 <div class='form-element'>
-                    <select name="category_id_entered">
+                    <select name="category_id_entered" required>
                         {% for category in categories %}
                             <option value="{{ category['category_id'] }}">{{ category['category_name'] }}</option>
                         {% endfor %}
@@ -21,7 +21,7 @@
         {% else %}
             <div class="form-group">
                 <div class="form-label">New {{ styled_field }}</div>
-                <div class="form-element"><input type="{{ type_of }}" name="{{ field }}_entered"></div>
+                <div class="form-element"><input type="{{ type_of }}" name="{{ field }}_entered" required></div>
             </div>
         {% endif %}
 

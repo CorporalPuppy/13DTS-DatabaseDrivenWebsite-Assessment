@@ -13,7 +13,8 @@
                 {% for key, value in recipe.items() %}
                     <tr>
                     {% if key != "recipe_image" and key != "recipe_id" and key!= "headers"%}
-                        <th>{{ key.replace("recipe_", "").title().strip() }}</th>
+                        {% set styled_key = key.replace("recipe", "").title() %}
+                        <th>{{ styled_key.replace("_", " ") }}</th>
 
                         {% if key == 'instructions'%}
                             <td><ol>

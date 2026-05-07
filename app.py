@@ -316,7 +316,8 @@ def render_new_recipes():
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
-    recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, recipes.recipe_image " \
+    recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
+                   "recipes.recipe_image, recipes.crafting_count " \
                    "FROM recipes WHERE recipes.recipe_id=?"
     recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
     recipe = convert_row_obj(recipe)
@@ -355,6 +356,14 @@ def render_recipe(recipe_id):
         history_query = "INSERT INTO crafting_history (fk_recipe_id, date_crafted, fk_user_id) VALUES (?,?,?)"
         execute_database_query(DATABASE, history_query, (recipe['recipe_id'], current_datetime, session['user_id']),
                                insert_mode=True)
+        # update crafting_amount in recipes
+        current_recipe_count_query = "SELECT crafting_count FROM recipes WHERE recipe_id=?"
+        current_crafting_count = execute_database_query(DATABASE, current_recipe_count_query, (recipe_id,),
+                                                        fetch_one=True, row_factory_mode=True)
+        current_crafting_count = int(current_crafting_count['crafting_count'])
+
+        recipe_count_query = "UPDATE recipes SET crafting_count=? WHERE recipe_id=?"
+        execute_database_query(DATABASE, recipe_count_query, (current_crafting_count+1, recipe_id), insert_mode=True)
 
         flash(f"{recipe['recipe_name']} has been crafted")
         return redirect('/recipes')

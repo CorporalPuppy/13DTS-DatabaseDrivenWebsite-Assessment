@@ -2,8 +2,8 @@ from flask import Flask, render_template, request, redirect, session, flash
 
 import sqlite3
 from sqlite3 import Error
-
 from flask_bcrypt import Bcrypt
+from datetime import datetime
 
 app = Flask(__name__)
 bcrypt = Bcrypt(app)
@@ -118,6 +118,27 @@ def list_ingredients(recipe_id):
         ingredients.append(ingredient)
 
     return ingredients
+
+
+def invert_datetime_format(target):
+    """
+    This function will return a string if a datetime is called and the otherway around
+    :param target: contains either the datetime or the string to be converted
+    :return: returns the inverted object format
+    """
+    # credit to: https://www.w3schools.com/python/python_datetime.asp
+    standard_format = "%Y-%m-%d %H:%M"
+    # handle inversion
+    if isinstance(target, datetime):
+        # convert to a string
+        inverted_result = target.strftime(standard_format)
+        return inverted_result
+    else:
+        # regulate format
+        # credit to: https://www.geeksforgeeks.org/python/python-datetime-strptime-function/
+
+        inverted_result = datetime.strptime(target, standard_format)
+        return inverted_result
 
 
 @app.route('/')
@@ -330,6 +351,18 @@ def render_recipe(recipe_id):
             update_query = "UPDATE products SET quantity=? WHERE product_id=?"
             # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
             execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), insert_mode=True)
+        # get current datetime
+        wow = invert_datetime_format(datetime.now())
+        print(type(wow))
+        print('datetime converted to string')
+        invert_datetime_format(wow)
+        print(type(wow))
+        print('string converted to datetime')
+        # record craft to the log
+        history_query = "INSERT INTO crafting_history (fk_recipe_id, date_crafted, fk_user_id) VALUES (?,?,?)"
+        #execute_database_query(DATABASE, history_query, (recipe['recipe_id'], ))
+
+
         flash(f"{recipe['recipe_name']} has been crafted")
         return redirect('/recipes')
     return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable,

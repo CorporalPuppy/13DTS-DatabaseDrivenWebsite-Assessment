@@ -14,18 +14,22 @@
                 {% for key, value in product.items() %}
                     {% if key != "product_id" and key != "category_id" %}
                         <tr>
+                            <!-- Headings -->
                             {% if key == "category_name" %}
                                 <th>{{ key.replace("_name","").title() }}</th>
                             {% else %}
                                 <th>{{ key.replace("product_","").title() }}</th>
                             {% endif %}
 
+                            <!-- Contents -->
                             {% if key == 'size' %}
                                 <td>{{ value }}g</td>
+                            {% elif key == 'bookmarked' %}
                             {% else %}
                                 <td>{{ value }}</td>
                             {% endif %}
 
+                            <!-- Editor -->
                             {% if is_logged_in %}
                                 <td>
                                     <form method="get" action="/product/update/{{ product['product_id'] }}/{{ key }}"><input type="submit" value="Edit"></form>

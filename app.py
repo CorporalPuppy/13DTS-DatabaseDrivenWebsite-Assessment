@@ -122,7 +122,7 @@ def list_ingredients(recipe_id):
 
 def invert_datetime_format(target):
     """
-    This function will return a string if a datetime is called and the otherway around
+    This function will return a string if a datetime is called or the other way around
     :param target: contains either the datetime or the string to be converted
     :return: returns the inverted object format
     """
@@ -314,10 +314,13 @@ def render_new_recipes():
     return render_template('new_recipe.html', products=products, is_logged_in=is_logged_in())
 
 
+@app.route('/recipe/update/<recipe_id>/<field>'):
+def render_recipe_update():
+    return render_template()
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
     recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
-                   "recipes.recipe_image, recipes.crafting_count " \
+                   "recipes.recipe_image, recipes.crafting_count, recipes.bookmarked " \
                    "FROM recipes WHERE recipes.recipe_id=?"
     recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
     recipe = convert_row_obj(recipe)
@@ -390,7 +393,6 @@ def render_recipes():
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
-    #
     return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in())
 
 

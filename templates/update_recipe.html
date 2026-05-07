@@ -19,9 +19,9 @@
                 <div class="form-label">Bookmark Status</div>
                 <div class="form-element">
                     {% if recipe['bookmarked'] == 1 %}
-                        <input type="checkbox" name="bookmarked_entered" checked>
+                        <input type="checkbox" name="bookmarked_entered" value="1" checked>
                     {% else %}
-                        <input type="checkbox" name="bookmarked_entered">
+                        <input type="checkbox" name="bookmarked_entered" value="0">
                     {% endif %}
 
                 </div>

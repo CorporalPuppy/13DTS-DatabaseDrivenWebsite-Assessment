@@ -314,7 +314,7 @@ def render_new_recipes():
     return render_template('new_recipe.html', products=products, is_logged_in=is_logged_in())
 
 
-@app.route('/recipe/update/<recipe_id>/<field>')
+@app.route('/recipe/update/<recipe_id>/<field>', methods=['GET', "POST"])
 def render_recipe_update(recipe_id, field):
     # get recipe details
     recipe_detail_query = "SELECT * FROM recipes WHERE recipe_id=?"
@@ -368,6 +368,21 @@ def render_recipe_update(recipe_id, field):
             input_entered = int(request.form.get(f"{field}_entered"))
         elif field == "bookmarked":
             input_entered = request.form.get(f"{field}_entered")
+            if input_entered is not None:
+                input_entered = 1
+            else:
+                input_entered = 0
+        elif field == "ingredients":
+            ingredients_entered = []
+            for product in products:
+                if request.form.get(f"{product['product_id']}_status") is not None:
+                    amount_entered = request.form.get(f"{product['product_id']}_amount")
+                    # revert to default 1 amount if none specifed
+                    if int(amount_entered) < 1:
+                        amount_entered = 1
+                    ingredient =
+
+
 
 
         bookmark_status = 0

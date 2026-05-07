@@ -32,6 +32,12 @@
                                 <p><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> {{ product['amount_available'] }}/{{ product['amount_needed'] }}</p>
                             {% endfor %}
                             </td>
+                        {% elif key == 'bookmarked' %}
+                            {% if value == 1 %}
+                                <td>Bookmarked!</td>
+                            {% else %}
+                                <td>Not Bookmarked</td>
+                            {% endif %}
                         {% else %}
                             <td>{{ value }}</td>
                         {% endif %}

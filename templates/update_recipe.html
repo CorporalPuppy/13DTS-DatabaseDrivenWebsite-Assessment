@@ -18,7 +18,12 @@
             <div class="form-group">
                 <div class="form-label">Bookmark Status</div>
                 <div class="form-element">
-                    <input type="checkbox" name="bookmark_state">
+                    {% if recipe['bookmarked'] == 1 %}
+                        <input type="checkbox" name="bookmarked_entered" checked>
+                    {% else %}
+                        <input type="checkbox" name="bookmarked_entered">
+                    {% endif %}
+
                 </div>
             </div>
         {% elif field == "ingredients" %}
@@ -29,7 +34,7 @@
                         <tr>
                             <th>Name</th>
                             <th>Status</th>
-                            <th>Amount</th>
+                            <th>Amount per Craft</th>
                         </tr>
                         {% for product in products %}
                             <tr>
@@ -58,7 +63,7 @@
         {% else %}
             <div class="form-group">
                 <div class="form-label">New {{ styled_field }}</div>
-                <div class="form-element"><input type="{{ input_type }}" required></div>
+                <div class="form-element"><input type="{{ input_type }}" name="{{ field }}_entered" required></div>
             </div>
         {% endif %}
         <!-- Submit -->

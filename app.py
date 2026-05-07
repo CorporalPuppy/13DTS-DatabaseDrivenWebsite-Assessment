@@ -324,7 +324,7 @@ def render_recipe_update(recipe_id, field):
     # get input type of the field
     if field != "ingredients":
         input_type_query = f"SELECT typeof({field}) FROM recipes " \
-                       f"INNER JOIN recipe_ingredients ON recipes.recipe_id = recipe_ingredients.fk_recipe_id"
+                            f"INNER JOIN recipe_ingredients ON recipes.recipe_id = recipe_ingredients.fk_recipe_id"
         input_type = execute_database_query(DATABASE, input_type_query, fetch_one=True)
         input_type = input_type[0]
         # change integer and text to relevant inputs
@@ -355,7 +355,21 @@ def render_recipe_update(recipe_id, field):
 
     # handle post request
     if request.method == "POST":
-        # handle bookmark
+        # handle inputs seperate from ingredients and the rest
+        if field == "recipe_name":
+            input_entered = request.form.get(f"{field}_entered")
+        elif field == "instructions":
+            input_entered = request.form.get(f"{field}_entered")
+            # split instructions to a list then back to str
+            input_entered = input_entered.replace("\r", "")
+            input_entered = input_entered.split("\n")
+            input_entered = str(input_entered)
+        elif field == "crafting_count":
+            input_entered = int(request.form.get(f"{field}_entered"))
+        elif field == "bookmarked":
+            input_entered = request.form.get(f"{field}_entered")
+
+
         bookmark_status = 0
         if request.form.get("bookmark_state") is not None:
             bookmark_status = 1

@@ -41,10 +41,10 @@ def create_db_connection(db_file):
 
 
 def execute_database_query(db_file, query, field_parameters=(),
-                           fetch_one=False, insert_mode=False, row_factory_mode=False):
+                           fetch_one=False, commit_mode=False, row_factory_mode=False):
     """
     creates the table or the results from a specified database with the query(command)
-    :param insert_mode:
+    :param commit_mode:
     :param row_factory_mode:
     :param fetch_one:
     :param field_parameters: contains either a tuple or list but defaults to an empty tuple
@@ -66,7 +66,7 @@ def execute_database_query(db_file, query, field_parameters=(),
     else:
         cur.execute(query)
     # either we are inserting or fetching we do different things
-    if insert_mode:
+    if commit_mode:
         con.commit()
         con.close()
         return
@@ -198,7 +198,7 @@ def render_new_products():
                                    "VALUES (?,?,?,?)"
         execute_database_query(DATABASE, insert_new_product_query,
                                (product_name_entered, category_id_entered,
-                                product_quantity_entered, average_size_entered), insert_mode=True)
+                                product_quantity_entered, average_size_entered), commit_mode=True)
         flash(f"{product_name_entered} has been added to the index")
         return redirect('/products')
 
@@ -254,10 +254,10 @@ def render_update_products(product_id, field):
         # update values in the product table
         if table_name == 'categories':
             update_query = f"UPDATE products SET fk_category_id=? WHERE product_id=?"
-            execute_database_query(DATABASE, update_query, (input_update, product_id), insert_mode=True)
+            execute_database_query(DATABASE, update_query, (input_update, product_id), commit_mode=True)
         else:
             update_query = f"UPDATE products SET {field}=? WHERE product_id=?"
-            execute_database_query(DATABASE, update_query, (input_update, product_id), insert_mode=True)
+            execute_database_query(DATABASE, update_query, (input_update, product_id), commit_mode=True)
 
         flash(f"Updated {field}")
         return redirect(f'/product/{product_id}')
@@ -296,7 +296,7 @@ def render_new_recipes():
         insert_recipe_query = "INSERT INTO recipes (recipe_name, instructions, recipe_image) " \
                               "VALUES (?,?,?)"
         execute_database_query(DATABASE, insert_recipe_query,
-                               (recipe_name_entered, instructions_entered, image_uploaded), insert_mode=True)
+                               (recipe_name_entered, instructions_entered, image_uploaded), commit_mode=True)
         # get the recipe_id
         latest_recipe_query = "SELECT recipe_id FROM recipes ORDER BY recipe_id DESC"
         latest_recipe = execute_database_query(DATABASE, latest_recipe_query, fetch_one=True, row_factory_mode=True)
@@ -307,7 +307,7 @@ def render_new_recipes():
                                        "VALUES (?,?,?)"
             execute_database_query(DATABASE, insert_ingredients_query,
                                    (latest_recipe["recipe_id"], ingredient['product_id'], ingredient['amount']),
-                                   insert_mode=True)
+                                   commit_mode=True)
         flash(f"{recipe_name_entered} has been added to the index")
         return redirect("/")
 
@@ -355,13 +355,14 @@ def render_recipe_update(recipe_id, field):
 
     # handle post request
     if request.method == "POST":
-        # handle inputs seperate from ingredients and the rest
+        # handle inputs separate from ingredients and the rest
         if field == "recipe_name":
             input_entered = request.form.get(f"{field}_entered")
+            input_entered.title()
         elif field == "instructions":
             input_entered = request.form.get(f"{field}_entered")
             # split instructions to a list then back to str
-            input_entered = input_entered.replace("\r", "")
+            input_entered = input_entered.replace("\r", "").strip()
             input_entered = input_entered.split("\n")
             input_entered = str(input_entered)
         elif field == "crafting_count":
@@ -373,24 +374,40 @@ def render_recipe_update(recipe_id, field):
             else:
                 input_entered = 0
         elif field == "ingredients":
-            ingredients_entered = []
+            input_entered = []
             for product in products:
                 if request.form.get(f"{product['product_id']}_status") is not None:
                     amount_entered = request.form.get(f"{product['product_id']}_amount")
                     # revert to default 1 amount if none specifed
                     if int(amount_entered) < 1:
                         amount_entered = 1
-                    ingredient =
+                    ingredient = {"product_id": product['product_id'], "amount": int(amount_entered)}
+                    input_entered.append(ingredient)
+        else:
+            flash("Internal Server Error - Contact Admin")
+            return redirect('/recipes')
 
+        # update values
+        if field == 'ingredients':
+            # delete all previous instances of ingredients in the recipe
+            # credit to: https://www.sqlitetutorial.net/sqlite-delete/
+            delete_query = "DELETE FROM recipe_ingredients WHERE fk_recipe_id=?"
+            execute_database_query(DATABASE, delete_query, (recipe_id,), commit_mode=True)
+            # insert new recipe_ingredients
+            for ingredient in input_entered:
+                insert_ingredient_query = "INSERT INTO recipe_ingredients (fk_recipe_id, fk_product_id, amount) " \
+                                          "VALUES (?,?,?)"
+                execute_database_query(DATABASE, insert_ingredient_query,
+                                       (recipe_id, ingredient['product_id'], ingredient['amount']), commit_mode=True)
 
+            flash(f"updated ingredients")
+            return redirect(f"/recipe/{recipe_id}")
+        else:
+            update_query = f"UPDATE recipes SET {field}=? WHERE recipe_id=?"
+            execute_database_query(DATABASE, update_query, (input_entered, recipe_id), commit_mode=True)
 
-
-        bookmark_status = 0
-        if request.form.get("bookmark_state") is not None:
-            bookmark_status = 1
-
-
-
+            flash(f"updated {field.replace('_', ' ').title()}")
+            return redirect(f"/recipe/{recipe_id}")
     return render_template('update_recipe.html', field=field, recipe=recipe, input_type=input_type, products=products)
 
 
@@ -429,13 +446,13 @@ def render_recipe(recipe_id):
             new_quantity = product['amount_available'] - product['amount_needed']
             update_query = "UPDATE products SET quantity=? WHERE product_id=?"
             # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
-            execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), insert_mode=True)
+            execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), commit_mode=True)
         # get current datetime
         current_datetime = invert_datetime_format(datetime.now())
         # record craft to the log
         history_query = "INSERT INTO crafting_history (fk_recipe_id, date_crafted, fk_user_id) VALUES (?,?,?)"
         execute_database_query(DATABASE, history_query, (recipe['recipe_id'], current_datetime, session['user_id']),
-                               insert_mode=True)
+                               commit_mode=True)
         # update crafting_amount in recipes
         current_recipe_count_query = "SELECT crafting_count FROM recipes WHERE recipe_id=?"
         current_crafting_count = execute_database_query(DATABASE, current_recipe_count_query, (recipe_id,),
@@ -443,7 +460,7 @@ def render_recipe(recipe_id):
         current_crafting_count = int(current_crafting_count['crafting_count'])
 
         recipe_count_query = "UPDATE recipes SET crafting_count=? WHERE recipe_id=?"
-        execute_database_query(DATABASE, recipe_count_query, (current_crafting_count + 1, recipe_id), insert_mode=True)
+        execute_database_query(DATABASE, recipe_count_query, (current_crafting_count + 1, recipe_id), commit_mode=True)
 
         flash(f"{recipe['recipe_name']} has been crafted")
         return redirect('/recipes')
@@ -542,7 +559,7 @@ def render_signup_page():
         signup_query = "INSERT INTO users (user_firstname, user_lastname, user_email, user_password) VALUES (?,?,?,?)"
         execute_database_query(DATABASE, signup_query,
                                (first_name_entered, last_name_entered, email_entered, hashed_password),
-                               insert_mode=True)
+                               commit_mode=True)
         flash(f"An account with {email_entered} has been created. Log in to continue")
         return redirect("/login")
     return render_template('signup.html', is_logged_in=is_logged_in())

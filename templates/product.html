@@ -32,7 +32,9 @@
                             <!-- Editor -->
                             {% if is_logged_in %}
                                 <td>
-                                    <form method="get" action="/product/update/{{ product['product_id'] }}/{{ key }}"><input type="submit" value="Edit"></form>
+                                    <form method="get" action="/product/update/{{ product['product_id'] }}/{{ key }}">
+                                        <input type="submit" value="Edit">
+                                    </form>
                                 </td>
                             {% endif %}
                         </tr>

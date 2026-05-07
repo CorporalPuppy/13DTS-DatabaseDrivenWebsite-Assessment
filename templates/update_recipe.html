@@ -1,4 +1,22 @@
 {% extends 'base.html' %}
 
 {% block main %}
+    {% set styled_field = field.replace("_", " ").title() %}
+    {% set styled_field = styled_field.replace("Recipe", "").strip() %}
+    <h2>Change <a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a> {{ styled_field }}</h2>
+
+    <form class="my_form" method="post">
+
+        <!-- Elements -->
+        <div class="form-group">
+            <div class="form-label">New {{ styled_field }}</div>
+            <div class="form-element"><input></div>
+        </div>
+
+        <!-- Submit -->
+        <div class="form-group">
+            <div class="form-label"></div>
+            <div class="form-element"><input type="submit" value="Submit"></div>
+        </div>
+    </form>
 {% endblock %}

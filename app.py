@@ -314,9 +314,35 @@ def render_new_recipes():
     return render_template('new_recipe.html', products=products, is_logged_in=is_logged_in())
 
 
-@app.route('/recipe/update/<recipe_id>/<field>'):
-def render_recipe_update():
-    return render_template()
+@app.route('/recipe/update/<recipe_id>/<field>')
+def render_recipe_update(recipe_id, field):
+    # get recipe details
+    recipe_detail_query = "SELECT * FROM recipes WHERE recipe_id=?"
+    recipe = execute_database_query(DATABASE, recipe_detail_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
+    recipe = convert_row_obj(recipe)
+
+    # get input type of the field
+    if field != "ingredients":
+        input_type_query = f"SELECT typeof({field}) FROM recipes " \
+                       f"INNER JOIN recipe_ingredients ON recipes.recipe_id = recipe_ingredients.fk_recipe_id"
+        input_type = execute_database_query(DATABASE, input_type_query, fetch_one=True)
+        input_type = input_type[0]
+        # handle instructions being a textarea
+        if field == "instructions":
+            input_type = 'textarea'
+        # change integer and text to relevant inputs
+        if input_type == "integer":
+            input_type = "number"
+        else:
+            input_type = "text"
+    else:
+        # handle ingredients
+        input_type = "textarea"
+
+
+    return render_template('update_recipe.html', field=field, recipe=recipe)
+
+
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
     recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
@@ -366,7 +392,7 @@ def render_recipe(recipe_id):
         current_crafting_count = int(current_crafting_count['crafting_count'])
 
         recipe_count_query = "UPDATE recipes SET crafting_count=? WHERE recipe_id=?"
-        execute_database_query(DATABASE, recipe_count_query, (current_crafting_count+1, recipe_id), insert_mode=True)
+        execute_database_query(DATABASE, recipe_count_query, (current_crafting_count + 1, recipe_id), insert_mode=True)
 
         flash(f"{recipe['recipe_name']} has been crafted")
         return redirect('/recipes')

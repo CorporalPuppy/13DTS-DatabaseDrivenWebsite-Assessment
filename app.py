@@ -134,9 +134,7 @@ def invert_datetime_format(target):
         inverted_result = target.strftime(standard_format)
         return inverted_result
     else:
-        # regulate format
         # credit to: https://www.geeksforgeeks.org/python/python-datetime-strptime-function/
-
         inverted_result = datetime.strptime(target, standard_format)
         return inverted_result
 
@@ -352,16 +350,11 @@ def render_recipe(recipe_id):
             # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
             execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), insert_mode=True)
         # get current datetime
-        wow = invert_datetime_format(datetime.now())
-        print(type(wow))
-        print('datetime converted to string')
-        invert_datetime_format(wow)
-        print(type(wow))
-        print('string converted to datetime')
+        current_datetime = invert_datetime_format(datetime.now())
         # record craft to the log
         history_query = "INSERT INTO crafting_history (fk_recipe_id, date_crafted, fk_user_id) VALUES (?,?,?)"
-        #execute_database_query(DATABASE, history_query, (recipe['recipe_id'], ))
-
+        execute_database_query(DATABASE, history_query, (recipe['recipe_id'], current_datetime, session['user_id']),
+                               insert_mode=True)
 
         flash(f"{recipe['recipe_name']} has been crafted")
         return redirect('/recipes')

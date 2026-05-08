@@ -488,29 +488,15 @@ def render_recipe(recipe_id):
 def render_recipes():
     # set sorts and filters
     # credit to: https://www.geeksforgeeks.org/python/using-request-args-for-a-variable-url-in-flask/
-    if request.args.get("filter") is not None:
-        if request.args.get("filter") == "bookmarked":
-            recipes_query = "SELECT * FROM recipes WHERE bookmarked=?"
-            row_recipes = execute_database_query(DATABASE, recipes_query, (1,), row_factory_mode=True)
-        elif request.args.get("filter") == 'craftable':
-            # get all recipes regardless of cratable status
-            row_recipes_query = "SELECT * FROM recipes"
-            row_recipes = execute_database_query(DATABASE, row_recipes_query, row_factory_mode=True)
-
-            temp_recipes = []
-            for recipe in row_recipes:
-                modded_recipe = convert_row_obj(recipe)
-                temp_recipes.append(modded_recipe)
-
-            # filter out craftable recipes
-            row_recipes = []
-            for recipe in temp_recipes:
-                if is_craftable(recipe['recipe_id']):
-                    row_recipes.append(recipe)
-
+    if request.method == "POST":
+        filter_entered = request.form.get("filter")
+        print(filter_entered)
+        if filter_entered != "none":
+            recipe_query = f"SELECT * FROM recipes WHERE {filter_entered}=?"
+            row_recipes = execute_database_query(DATABASE, recipe_query, (1,), row_factory_mode=True)
     else:
-        recipes_query = "SELECT * FROM recipes"
-        row_recipes = execute_database_query(DATABASE, recipes_query, row_factory_mode=True)  # contains all the recipes
+        recipe_query = "SELECT * FROM recipes"
+        row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
 
     # convert sqlite3 row object to python obj dictionary
     recipes = []

@@ -7,18 +7,34 @@
         <table>
             <tr>
                 <th>Filter By:</th>
-                <td>
-                    <a href="/recipes?filter=bookmarked">Bookmarked</a>
-                    <a href="/recipes?filter=craftable">Craftable</a>
-                    <a href="/recipes">None</a>
-                </td>
+                <td><a href="/recipes?filter=bookmarked">Bookmarked</a></td>
+                <td><a href="/recipes?filter=craftable">Craftable</a></td>
+                <td><a href="/recipes">None</a></td>
+            </tr>
+
+            <tr>
+                <th>Filter By:</th>
+                <form class="my_form" method="post">
+                    <td>
+                        <label for="bookmarked_filter">Bookmarked</label>
+                        <input type="checkbox" id="bookmarked_filter" name="bookmarked_filter" value="1">
+                    </td>
+                    <td>
+                        <label for="craftable_filter">Craftable</label>
+                        <input type="checkbox" id="craftable_filter" name="craftable_filter" value="1">
+                    </td>
+                </form>
             </tr>
         </table>
     </div>
 
     <!-- Sorting -->
     <div>
-
+        <table>
+            <tr>
+                <th>Sort By</th>
+            </tr>
+        </table>
     </div>
 </div>
 

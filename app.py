@@ -486,30 +486,18 @@ def render_recipe(recipe_id):
 
 @app.route('/recipes', methods=["GET", "POST"])
 def render_recipes():
-    # set sorts and filters
-    # credit to: https://www.geeksforgeeks.org/python/using-request-args-for-a-variable-url-in-flask/
-    filters_list = ['bookmarked', ]
+    # handle the row recipes that gets shown
     if request.method == "POST":
-        filter_entered = request.form.get("filter")
-        if filter_entered != "none":
-            if filter_entered == 'craftable':
-                recipe_query = "SELECT * FROM recipes"
-                row_recipes_all = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
-                row_recipes = []
-                for recipe in row_recipes_all:
-                    recipe = convert_row_obj(recipe)
-                    if is_craftable(recipe['recipe_id']):
-                        row_recipes.append(recipe)
+        bookmarked_filter = request.form.get("bookmarked_filter")
+        craftable_filter = request.form.get("craftable_filter")
 
-            else:
-                recipe_query = f"SELECT * FROM recipes WHERE {filter_entered}=?"
-                row_recipes = execute_database_query(DATABASE, recipe_query, (1,), row_factory_mode=True)
-        else:
-            filter_entered = "none"
-            recipe_query = "SELECT * FROM recipes"
-            row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
-    else:
-        filter_entered = "none"
+        # handle filters
+        if bookmarked_filter is not None and craftable_filter is not None:
+            temp_query = "SELECT * FROM recipes WHERE bookmarked=?"
+        if bookmarked_filter is not None:
+            query = "SELECT * FROM recipes WHERE bookmarked=1"
+
+    else:  # handle get method
         recipe_query = "SELECT * FROM recipes"
         row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
 
@@ -525,7 +513,7 @@ def render_recipes():
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
-    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in(), filter_entered=filter_entered)
+    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in())
 
 
 @app.route('/login', methods=['GET', 'POST'])

@@ -323,10 +323,7 @@ a, a:visited {
     border: 1px solid black;
 }
 
-.radios {
-
-}
-
-.radio_item {
+.filter_group {
     display: inline;
+    padding: 10px;
 }

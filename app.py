@@ -484,17 +484,32 @@ def render_recipe(recipe_id):
                            is_logged_in=is_logged_in())
 
 
-@app.route('/recipes')
+@app.route('/recipes', methods=["GET", "POST"])
 def render_recipes():
     # set sorts and filters
     # credit to: https://www.geeksforgeeks.org/python/using-request-args-for-a-variable-url-in-flask/
+    filters_list = ['bookmarked', ]
     if request.method == "POST":
         filter_entered = request.form.get("filter")
-        print(filter_entered)
         if filter_entered != "none":
-            recipe_query = f"SELECT * FROM recipes WHERE {filter_entered}=?"
-            row_recipes = execute_database_query(DATABASE, recipe_query, (1,), row_factory_mode=True)
+            if filter_entered == 'craftable':
+                recipe_query = "SELECT * FROM recipes"
+                row_recipes_all = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
+                row_recipes = []
+                for recipe in row_recipes_all:
+                    recipe = convert_row_obj(recipe)
+                    if is_craftable(recipe['recipe_id']):
+                        row_recipes.append(recipe)
+
+            else:
+                recipe_query = f"SELECT * FROM recipes WHERE {filter_entered}=?"
+                row_recipes = execute_database_query(DATABASE, recipe_query, (1,), row_factory_mode=True)
+        else:
+            filter_entered = "none"
+            recipe_query = "SELECT * FROM recipes"
+            row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
     else:
+        filter_entered = "none"
         recipe_query = "SELECT * FROM recipes"
         row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
 
@@ -510,7 +525,7 @@ def render_recipes():
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
-    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in())
+    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in(), filter_entered=filter_entered)
 
 
 @app.route('/login', methods=['GET', 'POST'])

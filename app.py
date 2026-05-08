@@ -85,6 +85,9 @@ def convert_row_obj(row_obj):
     :param row_obj:
     :return: returns a python dictionary
     """
+    if isinstance(row_obj, dict):
+        return row_obj
+
     keys = row_obj.keys()
     values = list(row_obj)  # credit to: https://www.w3schools.com/python/ref_func_list.asp
     python_dict = dict.fromkeys(keys)  # credit to: https://www.w3schools.com/python/ref_dictionary_fromkeys.asp
@@ -137,6 +140,25 @@ def invert_datetime_format(target):
         # credit to: https://www.geeksforgeeks.org/python/python-datetime-strptime-function/
         inverted_result = datetime.strptime(target, standard_format)
         return inverted_result
+
+
+def is_craftable(recipe_id):
+    """
+    checks wether the recipe is craftable or not
+    :param recipe_id: refers to the recipe that is being checked
+    :return: returns a true or false
+    """
+    # get all ingredients of the recipe into a 2d list
+    ingredients = list_ingredients(recipe_id)
+    craftable = False
+    craftable_points = 0
+    for product in ingredients:
+        if product['amount_available'] >= product['amount_needed']:
+            craftable_points += 1
+    if craftable_points == len(ingredients):
+        craftable = True
+
+    return craftable
 
 
 @app.route('/')
@@ -431,13 +453,7 @@ def render_recipe(recipe_id):
     recipe['headers'] = headers
 
     # check if we can craft recipe
-    craftable = False
-    craftable_point = 0
-    for product in recipe['ingredients']:
-        if product['amount_available'] >= product['amount_needed']:
-            craftable_point += 1
-    if craftable_point == len(recipe['ingredients']):
-        craftable = True
+    craftable = is_craftable(recipe_id)
 
     if request.method == 'POST':
         # subtract products
@@ -476,6 +492,22 @@ def render_recipes():
         if request.args.get("filter") == "bookmarked":
             recipes_query = "SELECT * FROM recipes WHERE bookmarked=?"
             row_recipes = execute_database_query(DATABASE, recipes_query, (1,), row_factory_mode=True)
+        elif request.args.get("filter") == 'craftable':
+            # get all recipes regardless of cratable status
+            row_recipes_query = "SELECT * FROM recipes"
+            row_recipes = execute_database_query(DATABASE, row_recipes_query, row_factory_mode=True)
+
+            temp_recipes = []
+            for recipe in row_recipes:
+                modded_recipe = convert_row_obj(recipe)
+                temp_recipes.append(modded_recipe)
+
+            # filter out craftable recipes
+            row_recipes = []
+            for recipe in temp_recipes:
+                if is_craftable(recipe['recipe_id']):
+                    row_recipes.append(recipe)
+
     else:
         recipes_query = "SELECT * FROM recipes"
         row_recipes = execute_database_query(DATABASE, recipes_query, row_factory_mode=True)  # contains all the recipes

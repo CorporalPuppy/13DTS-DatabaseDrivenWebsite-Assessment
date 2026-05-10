@@ -487,6 +487,7 @@ def render_recipe(recipe_id):
 @app.route('/recipes', methods=["GET", "POST"])
 def render_recipes():
     # handle the row recipes that gets shown
+    filter_entered = None
     if request.method == "POST":
         filter_entered = request.form.get("filter")
         if filter_entered is None:
@@ -522,7 +523,7 @@ def render_recipes():
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
-    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in())
+    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in(), filter_entered=filter_entered)
 
 
 @app.route('/login', methods=['GET', 'POST'])

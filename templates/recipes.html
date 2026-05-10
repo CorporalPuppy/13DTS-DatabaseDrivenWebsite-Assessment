@@ -2,44 +2,51 @@
 
 {% block main %}
 <div class="container">
-    <!-- Filtering -->
     <form class="my_form" method="post">
-    <div>
-        <div><strong>Filter By:</strong></div>
+        <!-- Filtering -->
         <div>
-            <form class="my_form" method="post" style="display: inline">
+            <div><strong>Filter By:</strong></div>
+            <div>
                  <div class="filter_group">
                     <label for="bookmarked_filter">Bookmarked</label>
                     <input type="radio" id="bookmarked_filter" name="filter" value="bookmarked"
                             {% if filter_entered == 'bookmarked' %}checked{% endif %}>
-                </div>
+                 </div>
                 <div class="filter_group">
                     <label for="craftable_filter">Craftable</label>
                     <input type="radio" id="craftable_filter" name="filter" value="craftable"
                            {% if filter_entered == 'craftable' %}checked{% endif %}>
                 </div>
                 <div class="filter_group">
-                    <input type="submit" value="Apply Filters">
+                    <label for="none_filter">None</label>
+                    <input type="radio" id="none_filter" name="filter" value="none"
+                           {% if filter_entered == 'none' or filter_entered is none %}checked{% endif %}>
                 </div>
-            </form>
-            <form method="get" style="display: inline">
-                <div class="filter_group">
-                    <input type="submit" value="Clear Filters">
-                </div>
-            </form>
+            </div>
+        </div>
+
+        <!-- Sorting -->
+        <div>
+            <div><label for="sort"><strong>Sort By:</strong></label></div>
+            <div>
+                <select name="sort" id="sort">
+                    <option value="name_asc" {% if sort_entered == 'name_asc' %}selected{% endif %}>Name Asc</option>
+                    <option value="name_desc" {% if sort_entered == 'name_desc' %}selected{% endif %}>Name Desc</option>
+                    <option value="count_asc" {% if sort_entered == 'count_asc' %}selected{% endif %}>Crafting Count Asc</option>
+                    <option value="count_desc" {% if sort_entered == 'count_desc' %}selected{% endif %}>Crafting Count Desc</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <div>
+            <input type="submit" value="Apply">
 
         </div>
-    </div>
-
-    <!-- Sorting -->
-    <div>
-        <table>
-            <tr>
-                <th>Sort By</th>
-            </tr>
-        </table>
-    </div>
-
+    </form>
+    <form class="my_form" method="get">
+        <input type="submit" value="Clear">
+    </form>
 </div>
 
 <div class="products">

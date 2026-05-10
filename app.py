@@ -492,8 +492,22 @@ def render_recipes():
     else:
         filter_entered = None
 
-    # default option when no filters set
-    recipe_query = "SELECT * FROM recipes"
+    # get sort values otherwise there are none
+    if request.form.get("sort") is not None:
+        sort_entered = request.form.get("sort")
+    else:
+        sort_entered = "name_asc"
+
+    sort_dict = {
+        "name_asc": "recipe_name ASC",
+        "name_desc": "recipe_name DESC",
+        "count_asc": "crafting_count ASC",
+        "count_desc": "crafting_count DESC"
+    }
+    # credit to: https://www.w3schools.com/python/ref_dictionary_get.asp
+    sort_entered = sort_dict.get(sort_entered, "recipe_name ASC")
+    # default option when no filters set and default ascending name sort
+    recipe_query = f"SELECT * FROM recipes ORDER BY {sort_entered}"
     row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
 
     # apply filters
@@ -505,8 +519,10 @@ def render_recipes():
                     temp_row_recipes.append(recipe)
             row_recipes = temp_row_recipes
         elif filter_entered == 'bookmarked':
-            recipe_query = f"SELECT * FROM recipes WHERE {filter_entered}=?"
+            recipe_query = f"SELECT * FROM recipes WHERE bookmarked=? ORDER BY {sort_entered}"
             row_recipes = execute_database_query(DATABASE, recipe_query, (1,), row_factory_mode=True)
+        elif filter_entered == 'none':
+            pass
 
     # convert sqlite3 row object to python obj dictionary
     recipes = []
@@ -520,7 +536,10 @@ def render_recipes():
         # {'':'', '':'', ..... etc until ,'instructions':[] ,'ingredients':[{},{},{}]}
         recipes.append(modded_row)
 
-    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in(), filter_entered=filter_entered)
+    # revert sort_entered for visual purposes
+    sort_entered = request.form.get('sort')
+    return render_template('recipes.html', recipes=recipes, is_logged_in=is_logged_in(),
+                           filter_entered=filter_entered, sort_entered=sort_entered)
 
 
 @app.route('/login', methods=['GET', 'POST'])

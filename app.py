@@ -488,14 +488,23 @@ def render_recipe(recipe_id):
 def render_recipes():
     # handle the row recipes that gets shown
     if request.method == "POST":
-        bookmarked_filter = request.form.get("bookmarked_filter")
-        craftable_filter = request.form.get("craftable_filter")
-
-        # handle filters
-        if bookmarked_filter is not None and craftable_filter is not None:
-            temp_query = "SELECT * FROM recipes WHERE bookmarked=?"
-        if bookmarked_filter is not None:
-            query = "SELECT * FROM recipes WHERE bookmarked=1"
+        filter_entered = request.form.get("filter")
+        if filter_entered is None:
+            recipe_query = "SELECT * FROM recipes"
+            row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
+        else:
+            if filter_entered == "craftable":
+                # handle craftable filter
+                temp_query = "SELECT * FROM recipes"
+                temp_recipes = execute_database_query(DATABASE, temp_query, row_factory_mode=True)
+                row_recipes = []
+                for recipe in temp_recipes:
+                    recipe = convert_row_obj(recipe)
+                    if is_craftable(recipe['recipe_id']):
+                        row_recipes.append(recipe)
+            else:
+                recipe_query = f"SELECT * FROM recipes WHERE {filter_entered}=?"
+                row_recipes = execute_database_query(DATABASE, recipe_query, (1,), row_factory_mode=True)
 
     else:  # handle get method
         recipe_query = "SELECT * FROM recipes"

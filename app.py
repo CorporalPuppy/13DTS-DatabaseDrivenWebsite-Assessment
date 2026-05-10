@@ -123,7 +123,7 @@ def list_ingredients(recipe_id):
     return ingredients
 
 
-def invert_datetime_format(target):
+def invert_datetime_obj_format(target):
     """
     This function will return a string if a datetime is called or the other way around
     :param target: contains either the datetime or the string to be converted
@@ -159,6 +159,18 @@ def is_craftable(recipe_id):
         craftable = True
 
     return craftable
+
+
+def invert_date_style_format(target):
+    """
+    This function inverts an already converted string from datetime into a more readable format
+    :param target: is the string that contains what we will be inverting
+    :return: returns the opposite format of the target
+    """
+    if isinstance(target, str):  # reconvert str to a datetime obj
+        target = invert_datetime_obj_format(target)
+
+
 
 
 @app.route('/')
@@ -465,7 +477,7 @@ def render_recipe(recipe_id):
     history = []
     for record in row_history:
         record = convert_row_obj(record)
-        record['date_crafted'] = invert_datetime_format(record['date_crafted'])
+        record['date_crafted'] = invert_datetime_obj_format(record['date_crafted'])
         history.append(record)
 
     # get all relevant recipe deatails
@@ -498,7 +510,7 @@ def render_recipe(recipe_id):
             # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
             execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), commit_mode=True)
         # get current datetime
-        current_datetime = invert_datetime_format(datetime.now())
+        current_datetime = invert_datetime_obj_format(datetime.now())
         # record craft to the log
         history_query = "INSERT INTO crafting_history (fk_recipe_id, date_crafted, fk_user_id) VALUES (?,?,?)"
         execute_database_query(DATABASE, history_query, (recipe['recipe_id'], current_datetime, session['user_id']),

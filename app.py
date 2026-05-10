@@ -166,12 +166,28 @@ def render_home_page():  # put application's code here
     return render_template('home.html', is_logged_in=is_logged_in())
 
 
-@app.route('/products')
+@app.route('/products', methods=["GET", "POST"])
 def render_products():
+    # get sort methods
+    if request.form.get("sort") is not None:
+        sort_entered = request.form.get("sort")
+    else:
+        sort_entered = "name_asc"
+
+    sort_dict = {
+        "name_asc": "product_name ASC",
+        "name_desc": "product_name DESC",
+        "quantity_asc": "quantity ASC",
+        "quantity_desc": "quantity DESC"
+    }
+    # credit to: https://www.w3schools.com/python/ref_dictionary_get.asp
+    sort_entered = sort_dict.get(sort_entered, "product_name ASC")
+
     list_product_query = "SELECT " \
                          "products.product_id, products.product_name, products.quantity, products.size, " \
                          "categories.category_id, categories.category_name " \
-                         "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id"
+                         "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id " \
+                         f"ORDER BY {sort_entered}"
     row_products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
 
     # convert sqlite3 row objects into python obj dictionary
@@ -180,7 +196,9 @@ def render_products():
         modded_row = convert_row_obj(product)
         products.append(modded_row)
 
-    return render_template('products.html', products=products, is_logged_in=is_logged_in())
+    # revert sort entered
+    sort_entered = request.form.get('sort')
+    return render_template('products.html', products=products, is_logged_in=is_logged_in(), sort_entered=sort_entered)
 
 
 @app.route('/product/<product_id>', methods=['GET', 'POST'])
@@ -505,7 +523,7 @@ def render_recipes():
         "count_desc": "crafting_count DESC"
     }
     # credit to: https://www.w3schools.com/python/ref_dictionary_get.asp
-    sort_entered = sort_dict.get(sort_entered, "recipe_name ASC")
+    sort_entered = sort_dict.get(sort_entered, sort_dict[0])
     # default option when no filters set and default ascending name sort
     recipe_query = f"SELECT * FROM recipes ORDER BY {sort_entered}"
     row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)

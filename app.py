@@ -486,30 +486,27 @@ def render_recipe(recipe_id):
 
 @app.route('/recipes', methods=["GET", "POST"])
 def render_recipes():
-    # handle the row recipes that gets shown
-    filter_entered = None
-    if request.method == "POST":
+    # get filter set otherwise there are none
+    if request.form.get("filter") is not None:
         filter_entered = request.form.get("filter")
-        if filter_entered is None:
-            recipe_query = "SELECT * FROM recipes"
-            row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
-        else:
-            if filter_entered == "craftable":
-                # handle craftable filter
-                temp_query = "SELECT * FROM recipes"
-                temp_recipes = execute_database_query(DATABASE, temp_query, row_factory_mode=True)
-                row_recipes = []
-                for recipe in temp_recipes:
-                    recipe = convert_row_obj(recipe)
-                    if is_craftable(recipe['recipe_id']):
-                        row_recipes.append(recipe)
-            else:
-                recipe_query = f"SELECT * FROM recipes WHERE {filter_entered}=?"
-                row_recipes = execute_database_query(DATABASE, recipe_query, (1,), row_factory_mode=True)
+    else:
+        filter_entered = None
 
-    else:  # handle get method
-        recipe_query = "SELECT * FROM recipes"
-        row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
+    # default option when no filters set
+    recipe_query = "SELECT * FROM recipes"
+    row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
+
+    # apply filters
+    if filter_entered:
+        if filter_entered == "craftable":
+            temp_row_recipes = []
+            for recipe in row_recipes:
+                if is_craftable(recipe['recipe_id']):
+                    temp_row_recipes.append(recipe)
+            row_recipes = temp_row_recipes
+        elif filter_entered == 'bookmarked':
+            recipe_query = f"SELECT * FROM recipes WHERE {filter_entered}=?"
+            row_recipes = execute_database_query(DATABASE, recipe_query, (1,), row_factory_mode=True)
 
     # convert sqlite3 row object to python obj dictionary
     recipes = []

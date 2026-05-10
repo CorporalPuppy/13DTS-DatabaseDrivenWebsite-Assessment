@@ -75,5 +75,22 @@
             <img class="app-logo" src="/static/assets/recipe_images/{{ recipe['recipe_image'] }}"
         </div>
     </div>
+
+    {% if history %}
+        <div class="row">
+            <table>
+                <tr>
+                    <th>User</th>
+                    <th>Date Crafted</th>
+                </tr>
+                {% for record in history %}
+                    <tr>
+                        <td>{{ record['user_firstname'] }} {{ record['user_lastname'] }}</td>
+                        <td>{{ record['date_crafted'] }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    {% endif %}
 </div>
 {% endblock %}

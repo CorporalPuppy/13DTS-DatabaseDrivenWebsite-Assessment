@@ -453,6 +453,22 @@ def render_recipe_update(recipe_id, field):
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
+    # get all relevant crafting history details
+    history_query = "SELECT " \
+                    "crafting_history.date_crafted, " \
+                    "users.user_firstname, users.user_lastname " \
+                    "FROM crafting_history INNER JOIN users ON users.user_id = crafting_history.fk_user_id " \
+                    "WHERE crafting_history.fk_recipe_id=?"
+    row_history = execute_database_query(DATABASE, history_query, (recipe_id,), row_factory_mode=True)
+
+    # convert history to a normal python
+    history = []
+    for record in row_history:
+        record = convert_row_obj(record)
+        record['date_crafted'] = invert_datetime_format(record['date_crafted'])
+        history.append(record)
+
+    # get all relevant recipe deatails
     recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
                    "recipes.recipe_image, recipes.crafting_count, recipes.bookmarked " \
                    "FROM recipes WHERE recipes.recipe_id=?"
@@ -498,7 +514,7 @@ def render_recipe(recipe_id):
 
         flash(f"{recipe['recipe_name']} has been crafted")
         return redirect('/recipes')
-    return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable,
+    return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable, history=history,
                            is_logged_in=is_logged_in())
 
 
@@ -523,7 +539,7 @@ def render_recipes():
         "count_desc": "crafting_count DESC"
     }
     # credit to: https://www.w3schools.com/python/ref_dictionary_get.asp
-    sort_entered = sort_dict.get(sort_entered, sort_dict[0])
+    sort_entered = sort_dict.get(sort_entered, "recipe_name ASC")
     # default option when no filters set and default ascending name sort
     recipe_query = f"SELECT * FROM recipes ORDER BY {sort_entered}"
     row_recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)

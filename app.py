@@ -161,18 +161,6 @@ def is_craftable(recipe_id):
     return craftable
 
 
-def invert_date_style_format(target):
-    """
-    This function inverts an already converted string from datetime into a more readable format
-    :param target: is the string that contains what we will be inverting
-    :return: returns the opposite format of the target
-    """
-    if isinstance(target, str):  # reconvert str to a datetime obj
-        target = invert_datetime_obj_format(target)
-
-
-
-
 @app.route('/')
 def render_home_page():  # put application's code here
     return render_template('home.html', is_logged_in=is_logged_in())
@@ -477,7 +465,8 @@ def render_recipe(recipe_id):
     history = []
     for record in row_history:
         record = convert_row_obj(record)
-        record['date_crafted'] = invert_datetime_obj_format(record['date_crafted'])
+        record['date_crafted'] = invert_datetime_obj_format(record['date_crafted'])  # convert str to datetime
+        record['date_crafted'] = record['date_crafted'].strftime("%d %b %Y - %I:%M%p")
         history.append(record)
 
     # get all relevant recipe deatails

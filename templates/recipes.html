@@ -7,17 +7,17 @@
         <div>
             <div><strong>Filter By:</strong></div>
             <div>
-                 <div class="filter_group">
+                 <div class="filter_sort_elements">
                     <label for="bookmarked_filter">Bookmarked</label>
                     <input type="radio" id="bookmarked_filter" name="filter" value="bookmarked"
                             {% if filter_entered == 'bookmarked' %}checked{% endif %}>
                  </div>
-                <div class="filter_group">
+                <div class="filter_sort_elements">
                     <label for="craftable_filter">Craftable</label>
                     <input type="radio" id="craftable_filter" name="filter" value="craftable"
                            {% if filter_entered == 'craftable' %}checked{% endif %}>
                 </div>
-                <div class="filter_group">
+                <div class="filter_sort_elements">
                     <label for="none_filter">None</label>
                     <input type="radio" id="none_filter" name="filter" value="none"
                            {% if filter_entered == 'none' or filter_entered is none %}checked{% endif %}>

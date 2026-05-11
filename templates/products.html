@@ -3,10 +3,10 @@
 {% block main %}
     <div class="container">
         <!-- Applyingsort methods-->
-        <form class="my_form filter_group" method="post">
-            <div class="filter_group">
-                <div class="filter_group"><label for="sort">Sort By:</label></div>
-                <div class="filter_group">
+        <form class="my_form filter_sort_elements" method="post">
+            <div class="filter_sort_elements">
+                <div class="filter_sort_elements"><label for="sort">Sort By:</label></div>
+                <div class="filter_sort_elements">
                     <select name="sort" id="sort">
                         <option value="name_asc" {% if sort_entered == 'name_asc' %}selected{% endif %}>Name Asc</option>
                         <option value="name_desc" {% if sort_entered == 'name_desc' %}selected{% endif %}>Name Desc</option>
@@ -16,17 +16,39 @@
                 </div>
             </div>
 
-            <div class="filter_group">
+            <div class="filter_sort_elements">
                 <input type="submit" value="Apply">
             </div>
         </form>
 
         <!-- Clearing filters and sorts-->
-        <form class="my_form filter_group" method="get">
+        <form class="my_form filter_sort_elements" method="get">
             <input type="submit" value="Clear">
         </form>
     </div>
 
+    <table class="inventory-table">
+        <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col" class="col-number">Quantity</th>
+                <th scope="col">Food Category</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for product in products %}
+            <tr>
+                <td>
+                    <div class="product-info">
+                        <span><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a></span>
+                    </div>
+                </td>
+                <td class="col-number">{{ product['quantity'] }}</td>
+                <td>{{ product['category_name'] }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
     <div class="container">
          <table class="table_view">
             <tr>

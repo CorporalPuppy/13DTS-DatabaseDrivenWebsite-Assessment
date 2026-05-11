@@ -323,7 +323,141 @@ a, a:visited {
     border: 1px solid black;
 }
 
-.filter_group {
+.filter_sort_elements {
     display: inline;
     padding: 10px;
+}
+
+/* Credit to: https://www.quackit.com/html/html_editors/scratchpad/?example=/html/templates/tables/zebra_striped_table */
+.table-container {
+    overflow-x: auto;
+}
+
+.table-zebra {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: sans-serif;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.table-zebra caption {
+    caption-side: bottom;
+    text-align: right;
+    font-size: 0.8rem;
+    color: #666;
+    padding: 10px 0;
+}
+
+.table-zebra thead {
+    background-color: #2c3e50; /* A dark blue-grey header */
+    color: #ffffff;
+}
+
+.table-zebra th,
+.table-zebra td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #dddddd;
+}
+
+/* This is the magic for the zebra-striping */
+.table-zebra tbody tr:nth-of-type(even) {
+    background-color: #f3f3f3;
+}
+
+.table-zebra tbody tr:last-of-type {
+    border-bottom: 2px solid #2c3e50;
+}
+
+/* Optional: Add a hover effect for better user interaction */
+.table-zebra tbody tr:hover {
+    background-color: #e2e8f0;
+    cursor: pointer;
+}
+
+/* Credit to: https://www.quackit.com/html/html_editors/scratchpad/?example=/html/templates/tables/inventory_stock_list_table */
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.9rem;
+}
+
+.inventory-table thead th {
+    padding: 10px 12px;
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    text-align: left;
+    font-weight: 600;
+}
+
+.inventory-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e9ecef;
+    vertical-align: middle;
+}
+.inventory-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* Product Info Cell */
+.product-info {
+    display: flex;
+    align-items: center;
+}
+.product-info .product-img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    margin-right: 15px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    background-color: white;
+}
+
+/* For right-aligning headers and data */
+.col-number {
+    text-align: right;
+}
+
+/* Status Indicator Styles */
+.status {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-weight: 500;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+}
+.status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.status-in-stock {
+    color: #1a6438;
+    background-color: #e8f5e9;
+}
+.status-in-stock::before {
+    background-color: #4caf50;
+}
+
+.status-low-stock {
+    color: #936001;
+    background-color: #fff8e1;
+}
+.status-low-stock::before {
+    background-color: #ffab00;
+}
+
+.status-out-of-stock {
+    color: #b71c1c;
+    background-color: #ffebee;
+}
+.status-out-of-stock::before {
+    background-color: #d32f2f;
 }

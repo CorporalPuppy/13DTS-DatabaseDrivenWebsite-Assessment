@@ -77,18 +77,22 @@
     </div>
 
     {% if history %}
-        <div class="row">
-            <table>
-                <tr>
-                    <th>User</th>
-                    <th>Date Crafted</th>
-                </tr>
-                {% for record in history %}
+        <div class="table-container">
+            <table class="table-zebra">
+                <thead>
                     <tr>
-                        <td>{{ record['user_firstname'] }} {{ record['user_lastname'] }}</td>
-                        <td>{{ record['date_crafted'] }}</td>
+                        <th scope="col">User</th>
+                        <th scope="col">Date Crafted</th>
                     </tr>
-                {% endfor %}
+                </thead>
+                <tbody>
+                    {% for record in history %}
+                        <tr>
+                            <td>{{ record['user_firstname'] }} {{ record['user_lastname'] }}</td>
+                            <td>{{ record['date_crafted'] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
     {% endif %}

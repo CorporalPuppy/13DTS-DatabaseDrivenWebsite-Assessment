@@ -1,53 +1,51 @@
 {% extends 'base.html' %}
 
+{% block styles %}
+    <link type="text/css" rel="stylesheet" href="/static/css/filters.css">
+{% endblock %}
+
+
 {% block main %}
-<div class="container">
-    <form class="my_form" method="post">
-        <!-- Filtering -->
+<form method="post">
+    <fieldset>
+        <legend>Filters:</legend>
         <div>
-            <div><strong>Filter By:</strong></div>
-            <div>
-                 <div class="filter_sort_elements">
-                    <label for="bookmarked_filter">Bookmarked</label>
-                    <input type="radio" id="bookmarked_filter" name="filter" value="bookmarked"
-                            {% if filter_entered == 'bookmarked' %}checked{% endif %}>
-                 </div>
-                <div class="filter_sort_elements">
-                    <label for="craftable_filter">Craftable</label>
-                    <input type="radio" id="craftable_filter" name="filter" value="craftable"
-                           {% if filter_entered == 'craftable' %}checked{% endif %}>
-                </div>
-                <div class="filter_sort_elements">
-                    <label for="none_filter">None</label>
-                    <input type="radio" id="none_filter" name="filter" value="none"
-                           {% if filter_entered == 'none' or filter_entered is none %}checked{% endif %}>
-                </div>
-            </div>
+            <input id="filter-bookmarked" type="radio" name="filter" value="bookmarked"
+                    {% if filter_entered == 'bookmarked' %}checked{% endif %}>
+            <label for="filter-bookmarked">Bookmarked</label>
+        </div>
+        <div>
+            <input id="filter-craftable" type="radio" name="filter" value="craftable"
+                    {% if filter_entered == 'craftable' %}checked{% endif %}>
+            <label for="filter-craftable">Craftable</label>
+        </div>
+        <div>
+            <input id="filter-none" type="radio" name="filter" value="none"
+                    {% if filter_entered == 'none' or filter_entered != 'bookmarked' and filter_entered != 'craftable' %}checked{% endif %}>
+            <label for="filter-none">None</label>
         </div>
 
-        <!-- Sorting -->
         <div>
-            <div><label for="sort"><strong>Sort By:</strong></label></div>
-            <div>
-                <select name="sort" id="sort">
-                    <option value="name_asc" {% if sort_entered == 'name_asc' %}selected{% endif %}>Name Asc</option>
-                    <option value="name_desc" {% if sort_entered == 'name_desc' %}selected{% endif %}>Name Desc</option>
-                    <option value="count_asc" {% if sort_entered == 'count_asc' %}selected{% endif %}>Crafting Count Asc</option>
-                    <option value="count_desc" {% if sort_entered == 'count_desc' %}selected{% endif %}>Crafting Count Desc</option>
-                </select>
-            </div>
+            <label for="sort"><strong>Sort By:</strong></label>
+            <select name="sort" id="sort">
+                <option value="name_asc" {% if sort_entered == 'name_asc' %}selected{% endif %}>Name Asc</option>
+                <option value="name_desc" {% if sort_entered == 'name_desc' %}selected{% endif %}>Name Desc</option>
+                <option value="count_asc" {% if sort_entered == 'count_asc' %}selected{% endif %}>Crafting Count Asc</option>
+                <option value="count_desc" {% if sort_entered == 'count_desc' %}selected{% endif %}>Crafting Count Desc</option>
+            </select>
         </div>
-
-        <!-- Submit -->
         <div>
-            <input type="submit" value="Apply Filters & Sort">
-
+            <input type="submit" value="Apply Settings">
         </div>
-    </form>
-    <form class="my_form" method="get">
-        <input type="submit" value="Clear Filters & Sort">
-    </form>
-</div>
+    </fieldset>
+</form>
+
+<form method="get">
+    <fieldset>
+        <legend>Clear Filters & Sort</legend>
+        <input type="submit" value="Clear">
+    </fieldset>
+</form>
 
 <div class="products">
 {% for recipe in recipes %}

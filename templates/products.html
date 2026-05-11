@@ -1,33 +1,38 @@
 {% extends 'base.html' %}
 
+{% block styles %}
+    <link type="text/css" rel="stylesheet" href="/static/css/filters.css">
+{% endblock %}
+
 {% block main %}
-    <div class="container">
-        <!-- Applyingsort methods-->
-        <form class="my_form filter_sort_elements" method="post">
-            <div class="filter_sort_elements">
-                <div class="filter_sort_elements"><label for="sort">Sort By:</label></div>
-                <div class="filter_sort_elements">
-                    <select name="sort" id="sort">
-                        <option value="name_asc" {% if sort_entered == 'name_asc' %}selected{% endif %}>Name Asc</option>
-                        <option value="name_desc" {% if sort_entered == 'name_desc' %}selected{% endif %}>Name Desc</option>
-                        <option value="quantity_asc" {% if sort_entered == 'quantity_asc' %}selected{% endif %}>Quantity Asc</option>
-                        <option value="quantity_desc" {% if sort_entered == 'quantity_desc' %}selected{% endif %}>Quantity Desc</option>
-                    </select>
-                </div>
-            </div>
+<form method="post">
+    <fieldset>
+        <legend>Sort:</legend>
+        <div>
+            <label for="sort"><strong>Sort By:</strong></label>
+            <select name="sort" id="sort">
+                <option value="name_asc" {% if sort_entered == 'name_asc' %}selected{% endif %}>Name Asc</option>
+                <option value="name_desc" {% if sort_entered == 'name_desc' %}selected{% endif %}>Name Desc</option>
+                <option value="count_asc" {% if sort_entered == 'count_asc' %}selected{% endif %}>Crafting Count Asc</option>
+                <option value="count_desc" {% if sort_entered == 'count_desc' %}selected{% endif %}>Crafting Count Desc</option>
+            </select>
+        </div>
 
-            <div class="filter_sort_elements">
-                <input type="submit" value="Apply">
-            </div>
-        </form>
+        <div>
+            <input type="submit" value="Apply Settings">
+        </div>
+    </fieldset>
+</form>
 
-        <!-- Clearing filters and sorts-->
-        <form class="my_form filter_sort_elements" method="get">
-            <input type="submit" value="Clear">
-        </form>
-    </div>
+<form method="get">
+    <fieldset>
+        <legend>Clear Sorting Method</legend>
+        <input type="submit" value="Reset">
+    </fieldset>
+</form>
 
-    <table class="inventory-table">
+<div class="table-container">
+    <table class="table_details">
         <thead>
             <tr>
                 <th scope="col">Name</th>
@@ -49,21 +54,6 @@
         {% endfor %}
         </tbody>
     </table>
-    <div class="container">
-         <table class="table_view">
-            <tr>
-                <th>Name</th>
-                <th>Quantity</th>
-                <th>Food Category</th>
-            </tr>
-            {% for product in products %}
-                <tr>
-                    <td><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a></td>
-                    <td>{{ product['quantity'] }}</td>
-                    <td>{{ product['category_name'] }}</td>
-                </tr>
-            {% endfor %}
-         </table>
-    </div>
+</div>
 
 {% endblock %}

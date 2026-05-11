@@ -1,0 +1,158 @@
+/*Credit to: https://freefrontend.com/css-filter-sort/ */
+@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
+
+fieldset {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	margin-block: 1rem;
+	padding: 0.5rem;
+	background-color: #e7ccb3;
+	border: none;
+	border-radius: 0.25rem;
+}
+
+fieldset legend {
+	padding-inline: 0.5rem;
+	padding-block: 0.2rem;
+	margin-block-end: 0.25rem;
+	background: #fff;
+	outline: 2px solid #d6a77d;
+	border-radius: 0.35rem;
+}
+
+fieldset div {
+	display: flex;
+	align-items: baseline;
+	gap: 0.125rem;
+}
+body:has([name="filter"][value="knitting"]:checked)
+	.card:not([data-category="knitting"]) {
+	display: none;
+}
+
+body:has([name="filter"][value="sewing"]:checked)
+	.card:not([data-category="sewing"]) {
+	display: none;
+}
+
+body:has([name="filter"][value="fabrics"]:checked)
+	.card:not([data-category="fabrics"]) {
+	display: none;
+}
+
+body:has([name="filter"][value="offer"]:checked)
+	.card:not([data-category="offer"]) {
+	display: none;
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+	gap: 0.75rem;
+	width: calc(100% - 15vmin);
+	margin-block-end: 2rem;
+	/* background: #eff3f9; */
+}
+
+/* the subgrid (card) with only rows defined */
+.card {
+	display: grid;
+
+	/* span 4 rows so that we have spaces for header, figure, section, and button */
+	grid-row: span 4;
+	grid-template-rows: subgrid;
+
+	gap: 1rem;
+	padding-block: 1rem;
+	padding-inline: 0.5rem;
+	background: #fff;
+	border-radius: 5px;
+	outline: 1px solid #1a1a1a;
+}
+/* .card:last-child {
+	grid-column: 1 / -1;
+} */
+
+header {
+	color: #0018a8;
+}
+h2 {
+	text-wrap: balance;
+}
+h3 {
+	font-weight: 400;
+}
+.special {
+	font-weight: 800;
+	line-height: 1;
+	text-align: center;
+	color: #fff;
+	padding-block: 0.25rem;
+	background: #c7874f;
+}
+
+figure {
+	height: 20vmin;
+	overflow: hidden;
+}
+img {
+	max-width: 100%;
+	object-fit: cover;
+	transform-origin: 50% 65%;
+	transition: 1s ease;
+}
+img:hover {
+	scale: 1.5;
+}
+
+p {
+	text-wrap: balance;
+	line-height: 1.5;
+	color: #2b2028;
+}
+.card:has(h2 + .special) p {
+	background: bisque;
+}
+
+footer {
+	color: #fffcc7;
+	text-align: right;
+}
+button {
+	padding-inline: 1rem;
+	padding-block: 0.5rem;
+	background: #fff;
+	outline: none;
+	border: 2px solid indigo;
+	border-radius: 5rem;
+	color: indigo;
+}
+.card:has(h2 + .special) button {
+	background: blue;
+	font-weight: 600;
+	color: #fff;
+}
+
+* {
+	box-sizing: border-box;
+	padding: 0;
+	margin: 0;
+}
+body {
+	/* min-height: 100vh; */
+	display: grid;
+	place-items: center;
+	font-family: system-ui, sans-serif;
+}
+.header {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	padding-inline-start: 2rem;
+	font-family: "Anton", sans-serif;
+	font-size: 3rem;
+	text-transform: capitalize;
+	color: #482e17;
+	border-bottom: 1px solid #482e17;
+}

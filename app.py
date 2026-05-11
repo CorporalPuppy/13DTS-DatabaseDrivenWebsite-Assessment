@@ -594,6 +594,9 @@ def render_login_page():
 
         query = "SELECT user_id, user_email, user_firstname, user_password, is_admin FROM users WHERE user_email=?"
         matching_users = execute_database_query(DATABASE, query, (email_entered,), fetch_one=True)
+        if matching_users is None:
+            flash("account does not exists")
+            return redirect("/login")
         try:
             user_id, user_email, user_firstname, user_password, is_admin = matching_users
         except IndexError:

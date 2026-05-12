@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>TheKitchenIndex</title>
     <link type="text/css" rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     {% block styles %}{% endblock %}
 </head>
 <body>
@@ -13,10 +14,16 @@
                 <a href="/">The Kitchen Index</a>
             </div>
             <div class="navbar-links">
-                <a href="/products/new">Create New Product Entry</a>
-                <a href="/recipes/new">Create New Recipe Entry</a>
-                <a href="/category/new">Create New Category</a>
-                <a href="/dietary_requirements/new">Create New Dietary Tags</a>
+                <div class="dropdown">
+                    <button class="dropbtn">New Entries <i class="fa fa-caret-down"></i></button>
+                    <div class="dropdown-content">
+                        <a href="/products/new">Create New Product Entry</a>
+                        <a href="/recipes/new">Create New Recipe Entry</a>
+                        <a href="/category/new">Create New Category</a>
+                        <a href="/dietary_requirements/new">Create New Dietary Tags</a>
+                    </div>
+                </div>
+
                 <a href="/products">Products</a>
                 <a href="/recipes">Recipes</a>
                 <a href="/login">Login</a>

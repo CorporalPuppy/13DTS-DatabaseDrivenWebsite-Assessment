@@ -66,11 +66,62 @@ nav {
     float: right;
 }
 
+.navbar-links a {
+    padding: 0 0.5rem;
+    font-size: 1.5rem;
+    text-align: center;
+    text-decoration: none;
+}
+
+/* Credit to: https://www.w3schools.com/howto/howto_css_dropdown_navbar.asp */
+.dropdown {
+    float: left;
+    overflow: hidden;
+}
+
+/* Dropdown button */
+.dropdown .dropbtn {
+    background-color: #2C3E50FF;
+    color: #3498DBFF;
+  font-size: 1.5rem;
+  border: none;
+  outline: none;
+  padding: 0 0.5rem;
+}
+
+/* Dropdown content (hidden by default) */
+.dropdown-content {
+  display: none;
+  position: absolute;
+  color: rgba(52, 152, 219, 1.0); /*light blue*/
+  background-color: #f9f9f9;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: 1;
+}
+
+/* Links inside the dropdown */
+.dropdown-content a {
+  padding: 12px 16px;
+  display: block;
+  text-align: left;
+}
+
+/* Add a grey background color to dropdown links on hover */
+.dropdown-content a:hover {
+  background-color: #ddd;
+}
+
+/* Show the dropdown menu on hover */
+.dropdown:hover .dropdown-content {
+  display: block;
+}
+
+
 nav a {
     /*margin:0 0.5rem;*/
     padding: 0 0.5rem;
     font-size: 1.5rem;
-
     /*border: 1px solid rgba(52, 152, 219, 1.0);*/
     /*border-radius:0.5rem;*/
 }

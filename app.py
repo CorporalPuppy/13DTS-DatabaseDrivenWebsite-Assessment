@@ -676,6 +676,7 @@ def render_new_dietary_requirement_form():
         return redirect("/")
     return render_template("new_dietary_requirements.html")
 
+
 @app.route('/admin', methods=['GET', "POST"])
 def render_admin_page():
     """

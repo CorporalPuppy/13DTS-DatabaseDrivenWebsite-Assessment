@@ -28,7 +28,9 @@
                             {% elif key == 'ingredients'%}
                                 <td>
                                 {% for product in value %}
-                                    <p><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> {{ product['amount_available'] }}/{{ product['amount_needed'] }}</p>
+                                    <div class="tags">
+                                        <a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> {{ product['amount_available'] }}/{{ product['amount_needed'] }}
+                                    </div>
                                 {% endfor %}
                                 </td>
                             {% elif key == 'bookmarked' %}
@@ -58,7 +60,7 @@
                     <th>Dietary Tags</th>
                     <td>
                         {% for requirement in dietary_requirements %}
-                            {{ requirement['dietary_name'] }}
+                            <div class="tags">{{ requirement['dietary_name'] }}</div>
                         {% endfor %}
                     </td>
                     <td>

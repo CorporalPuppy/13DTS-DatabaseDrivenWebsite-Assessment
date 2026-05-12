@@ -359,3 +359,11 @@ a, a:visited {
     text-align: left;
     border-bottom: 1px solid rgb(221,221,221,100%);
 }
+
+.tags {
+    border: 1px;
+    background-color: lightgrey;
+    border-radius: 5px;
+    display: inline-block;
+    padding: 4px;
+}

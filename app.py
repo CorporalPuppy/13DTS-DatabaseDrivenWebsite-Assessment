@@ -320,7 +320,8 @@ def render_update_products(product_id, field):
         flash(f"Updated {field}")
         return redirect(f'/product/{product_id}')
 
-    return render_template('update_product.html', field=field, product=product, type_of=type_of, categories=categories)
+    return render_template('update_product.html', field=field, product=product, type_of=type_of, categories=categories,
+                           is_logged_in=is_logged_in())
 
 
 @app.route('/recipes/new', methods=["GET", "POST"])
@@ -499,7 +500,7 @@ def render_recipe_update(recipe_id, field):
             flash(f"updated {field.replace('_', ' ').title()}")
             return redirect(f"/recipe/{recipe_id}")
     return render_template('update_recipe.html', field=field, recipe=recipe, input_type=input_type, products=products,
-                           dietary_requirements=dietary_requirements)
+                           dietary_requirements=dietary_requirements, is_logged_in=is_logged_in())
 
 
 @app.route("/recipe/delete/<recipe_id>")
@@ -512,7 +513,9 @@ def render_delete_recipe_confirmation(recipe_id):
     recipe_query = "SELECT recipe_id, recipe_name FROM recipes WHERE recipe_id=?"
     recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), row_factory_mode=True, fetch_one=True)
 
-    return render_template("delete_recipe.html", recipe=recipe)
+    if request.method == 'POST':
+        pass
+    return render_template("delete_recipe.html", recipe=recipe, is_logged_in=is_logged_in())
 
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
@@ -669,7 +672,7 @@ def render_new_category_form():
         execute_database_query(DATABASE, insert_query, (category_name_entered,), commit_mode=True)
         flash(f"added {category_name_entered} as a new category")
         return redirect("/")
-    return render_template("new_category.html")
+    return render_template("new_category.html", is_logged_in=is_logged_in())
 
 
 @app.route("/dietary_requirements/new", methods=['GET', 'POST'])
@@ -688,7 +691,7 @@ def render_new_dietary_requirement_form():
         execute_database_query(DATABASE, insert_query, (dietary_name_entered,), commit_mode=True)
         flash(f"added {dietary_name_entered} as a new dietary tag")
         return redirect("/")
-    return render_template("new_dietary_requirements.html")
+    return render_template("new_dietary_requirements.html", is_logged_in=is_logged_in())
 
 
 @app.route('/admin', methods=['GET', "POST"])

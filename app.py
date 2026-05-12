@@ -21,6 +21,24 @@ def is_logged_in():
         print("Not Logged In")
         return False
     else:
+        # confirm account still exists in db
+        check_query = "SELECT * FROM users WHERE user_id=?"
+        user = execute_database_query(DATABASE, check_query, (session['user_id'],),
+                                      row_factory_mode=True, fetch_one=True)
+        if user is None:
+            flash("account error - account suddnely dosent exist")
+            logout()
+            return redirect("/login")
+
+        # update account settings
+        session['user_id'] = user['user_id']
+        session['user_email'] = user['user_email']
+        session['user_firstname'] = user['user_firstname']
+        if user['is_admin'] == 1:
+            session['is_admin'] = True
+        else:
+            session['is_admin'] = False
+
         print("Logged In")
         return True
 
@@ -630,9 +648,11 @@ def render_admin_page():
     """
     if not is_logged_in():
         flash("need to be logged in order to edit")
+        return redirect("/login")
 
-    if not session['is_admin']:
+    if session['is_admin'] is None:
         flash("You are not admin")
+        return redirect("/")
 
     # get all users in the website
     users_query = "SELECT * FROM users"
@@ -650,6 +670,12 @@ def render_admin_page():
                 else:
                     execute_database_query(DATABASE, update_query, (0, user['user_id']), commit_mode=True)
             flash('updated user status')
+            return redirect("/admin")
+        elif "delete_user_" in action:
+            user_id = action.strip("delete_user_")
+            delete_query = "DELETE FROM users WHERE user_id=?"
+            execute_database_query(DATABASE, delete_query, (user_id,), commit_mode=True)
+            flash("account deleted")
             return redirect("/admin")
     return render_template('admin.html', is_logged_in=is_logged_in(), users=users)
 

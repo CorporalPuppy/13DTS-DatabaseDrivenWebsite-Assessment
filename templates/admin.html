@@ -4,6 +4,7 @@
 <form method="post">
     {# Promote&Demote Admin users #}
     <div>
+        <h3>Promotions & Demotions</h3>
         <table class="table_details">
             <thead>
                 <tr>
@@ -28,6 +29,28 @@
         <input type="submit" value="Apply Promotions/Demotions" name="action">
     </div>
     {# Delete users #}
+    <div>
+        <h3>Delete Users</h3>
+        <table class="table_details">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user['user_firstname'] }}</td>
+                    <td>{{ user['user_email'] }}</td>
+                    <td>
+                        <button type="submit" name="action" value="delete_user_{{ user['user_id'] }}">Delete</button>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {# Delte&Create categories #}
     {# Delete&Create dietary tags #}
 </form>

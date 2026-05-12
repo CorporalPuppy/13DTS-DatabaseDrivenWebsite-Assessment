@@ -700,6 +700,12 @@ def render_admin_page():
     # get all dietary requirements
     dietary_query = "SELECT * FROM dietary_requirements"
     dietary_requirements = execute_database_query(DATABASE, dietary_query, row_factory_mode=True)
+    # get all products
+    products_query = "SELECT * FROM products"
+    products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
+    # get all recipes
+    recipe_query = "SELECT * FROM recipes"
+    recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
 
     # handle changes
     if request.method == "POST":
@@ -732,8 +738,20 @@ def render_admin_page():
             execute_database_query(DATABASE, delete_query, (dietary_id,), commit_mode=True)
             flash("dietary tag deleted")
             return redirect("/admin")
+        elif "delete_product_" in action:
+            product_id = action.strip("delete_product_")
+            delete_query = "DELETE FROM products WHERE product_id=?"
+            execute_database_query(DATABASE, delete_query, (product_id,), commit_mode=True)
+            flash("product deleted")
+            return redirect("/admin")
+        elif "delete_recipe_" in action:
+            recipe_id = action.strip("delete_recipe_")
+            delete_query = "DELETE FROM recipes WHERE recipe_id=?"
+            execute_database_query(DATABASE, delete_query, (recipe_id,), commit_mode=True)
+            flash("recipe deleted")
+            return redirect("/admin")
     return render_template('admin.html', is_logged_in=is_logged_in(), users=users, categories=categories,
-                           dietary_requirements=dietary_requirements)
+                           dietary_requirements=dietary_requirements, products=products, recipes=recipes)
 
 
 @app.route('/login', methods=['GET', 'POST'])

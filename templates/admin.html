@@ -93,5 +93,47 @@
             </tbody>
         </table>
     </div>
+{#    Delete products#}
+    <div>
+        <h3>Products</h3>
+        <table class="table_details">
+            <thead>
+                <tr>
+                    <td>Name</td>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a></td>
+                        <td>
+                            <button type="submit" name="action" value="delete_product_{{ product['product_id'] }}">Delete</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{#    Delete recipes#}
+    <div>
+        <h3>Recipes</h3>
+        <table class="table_details">
+            <thead>
+                <tr>
+                    <td>Name</td>
+                </tr>
+            </thead>
+            <tbody>
+            {% for recipe in recipes %}
+                <tr>
+                    <td><a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a></td>
+                    <td>
+                        <button type="submit" name="action" value="delete_recipe_{{ recipe['recipe_id'] }}">Delete</button>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </form>
 {% endblock %}

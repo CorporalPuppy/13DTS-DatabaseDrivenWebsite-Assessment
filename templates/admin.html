@@ -51,7 +51,7 @@
             </tbody>
         </table>
     </div>
-    {# Delte&Create categories #}
+    {# Delte categories #}
     <div>
         <h3>Categories</h3>
         <table class="table_details">
@@ -72,6 +72,26 @@
             </tbody>
         </table>
     </div>
-    {# Delete&Create dietary tags #}
+    {# Delete dietary tags #}
+    <div>
+        <h3>Dietary Tags</h3>
+        <table class="table_details">
+            <thead>
+                <tr>
+                    <td>Name</td>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dietary in dietary_requirements %}
+                    <tr>
+                        <td>{{ dietary['dietary_name'] }}</td>
+                        <td>
+                            <button type="submit" name="action" value="delete_dietary_{{ dietary['dietary_id'] }}">Delete</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </form>
 {% endblock %}

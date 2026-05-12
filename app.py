@@ -657,6 +657,25 @@ def render_new_category_form():
         return redirect("/")
     return render_template("new_category.html")
 
+
+@app.route("/dietary_requirements/new", methods=['GET', 'POST'])
+def render_new_dietary_requirement_form():
+    if request.method == 'POST':
+        dietary_name_entered = request.form.get('dietary_name_entered').title()
+        # match and get all dietary requirements
+        dietary_query = "SELECT * FROM dietary_requirements"
+        dietary_requirements = execute_database_query(DATABASE, dietary_query, row_factory_mode=True)
+        for dietary in dietary_requirements:
+            if dietary['dietary_name'] == dietary_name_entered:
+                flash(f"{dietary_name_entered} already exists")
+                return redirect("/dietary_requirements/new")
+        # insert new dietary
+        insert_query = "INSERT INTO dietary_requirements (dietary_name) VALUES (?)"
+        execute_database_query(DATABASE, insert_query, (dietary_name_entered,), commit_mode=True)
+        flash(f"added {dietary_name_entered} as a new dietary tag")
+        return redirect("/")
+    return render_template("new_dietary_requirements.html")
+
 @app.route('/admin', methods=['GET', "POST"])
 def render_admin_page():
     """
@@ -677,6 +696,9 @@ def render_admin_page():
     # get all categories
     categories_query = "SELECT * FROM categories"
     categories = execute_database_query(DATABASE, categories_query, row_factory_mode=True)
+    # get all dietary requirements
+    dietary_query = "SELECT * FROM dietary_requirements"
+    dietary_requirements = execute_database_query(DATABASE, dietary_query, row_factory_mode=True)
 
     # handle changes
     if request.method == "POST":
@@ -703,7 +725,14 @@ def render_admin_page():
             execute_database_query(DATABASE, delete_query, (category_id,), commit_mode=True)
             flash("category deleted")
             return redirect("/admin")
-    return render_template('admin.html', is_logged_in=is_logged_in(), users=users, categories=categories)
+        elif "delete_dietary_" in action:
+            dietary_id = action.strip("delete_dietary_")
+            delete_query = "DELETE FROM dietary_requirements WHERE dietary_id=?"
+            execute_database_query(DATABASE, delete_query, (dietary_id,), commit_mode=True)
+            flash("dietary tag deleted")
+            return redirect("/admin")
+    return render_template('admin.html', is_logged_in=is_logged_in(), users=users, categories=categories,
+                           dietary_requirements=dietary_requirements)
 
 
 @app.route('/login', methods=['GET', 'POST'])

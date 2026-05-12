@@ -9,50 +9,61 @@
     <div class="row">
         <div class="left_grid">
             <table class="table_details">
-                <tbody>
                 {% for key, value in recipe.items() %}
-                    <tr>
                     {% if key != "recipe_image" and key != "recipe_id" and key!= "headers"%}
-                        <!-- Headings -->
-                        {% set styled_key = key.replace("recipe", "").title() %}
-                        <th>{{ styled_key.replace("_", " ") }}</th>
+                        <tr>
+                            <!-- Headings -->
+                            {% set styled_key = key.replace("recipe", "").title() %}
+                            <th>{{ styled_key.replace("_", " ") }}</th>
 
-                        <!-- Contents -->
-                        {% if key == 'instructions'%}
-                            <td>
-                                <ol>
-                                {% for step in value %}
-                                    <li>{{ step }}</li>
+                            <!-- Contents -->
+                            {% if key == 'instructions'%}
+                                <td>
+                                    <ol>
+                                    {% for step in value %}
+                                        <li>{{ step }}</li>
+                                    {% endfor %}
+                                    </ol>
+                                </td>
+                            {% elif key == 'ingredients'%}
+                                <td>
+                                {% for product in value %}
+                                    <p><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> {{ product['amount_available'] }}/{{ product['amount_needed'] }}</p>
                                 {% endfor %}
-                                </ol>
-                            </td>
-                        {% elif key == 'ingredients'%}
-                            <td>
-                            {% for product in value %}
-                                <p><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> {{ product['amount_available'] }}/{{ product['amount_needed'] }}</p>
-                            {% endfor %}
-                            </td>
-                        {% elif key == 'bookmarked' %}
-                            {% if value == 1 %}
-                                <td>Bookmarked!</td>
+                                </td>
+                            {% elif key == 'bookmarked' %}
+                                {% if value == 1 %}
+                                    <td>Bookmarked!</td>
+                                {% else %}
+                                    <td>Not Bookmarked</td>
+                                {% endif %}
                             {% else %}
-                                <td>Not Bookmarked</td>
+                                <td>{{ value }}</td>
                             {% endif %}
-                        {% else %}
-                            <td>{{ value }}</td>
-                        {% endif %}
 
-                        <!-- Editor -->
-                        {% if is_logged_in %}
-                            <td>
-                                <form method="get" action="/recipe/update/{{ recipe['recipe_id'] }}/{{ key }}">
-                                    <input type="submit" value="Edit">
-                                </form>
-                            </td>
+                            <!-- Editor -->
+                            {% if is_logged_in %}
+                                <td>
+                                    <form method="get" action="/recipe/update/{{ recipe['recipe_id'] }}/{{ key }}">
+                                        <input type="submit" value="Edit">
+                                    </form>
+                                </td>
+                            {% endif %}
+                            </tr>
                         {% endif %}
-                    </tr>
-                    {% endif %}
                 {% endfor %}
+
+                <!-- Dietary Tags Row -->
+                <tr>
+                    <th>Dietary Tags</th>
+                    <td>
+                        {% for requirement in dietary_requirements %}
+                            {{ requirement['dietary_name'] }}
+                        {% endfor %}
+                    </td>
+                </tr>
+
+                <!-- Craft Row -->
                 {% if is_logged_in %}
                     <tr>
                         <th>Status</th>
@@ -76,6 +87,7 @@
         </div>
     </div>
 
+    {% if history %}
     <div class="table-container">
         <table class="table_details">
             <thead>
@@ -94,6 +106,6 @@
             </tbody>
         </table>
     </div>
-
+    {% endif %}
 </div>
 {% endblock %}

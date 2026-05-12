@@ -453,6 +453,18 @@ def render_recipe_update(recipe_id, field):
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
+    # get all relevant dietary tags
+    dietary_requirements_query = "SELECT dietary_name, dietary_id FROM dietary_assignments " \
+                                 "INNER JOIN dietary_requirements ON dietary_id=fk_dietary_id " \
+                                 "WHERE fk_recipe_id=?"
+    row_dietary_requirements = execute_database_query(DATABASE, dietary_requirements_query, (recipe_id,),
+                                                      row_factory_mode=True)
+    # convert dietary requirements to normal python
+    dietary_requirements = []
+    for requirement in row_dietary_requirements:
+        requirement = convert_row_obj(requirement)
+        dietary_requirements.append(requirement)
+
     # get all relevant crafting history details
     history_query = "SELECT " \
                     "crafting_history.date_crafted, " \
@@ -515,7 +527,8 @@ def render_recipe(recipe_id):
 
         flash(f"{recipe['recipe_name']} has been crafted")
         return redirect('/recipes')
-    return render_template('recipe.html', recipe=recipe, headers=headers, craftable=craftable, history=history,
+    return render_template('recipe.html', recipe=recipe,
+                           craftable=craftable, history=history, dietary_requirements=dietary_requirements,
                            is_logged_in=is_logged_in())
 
 

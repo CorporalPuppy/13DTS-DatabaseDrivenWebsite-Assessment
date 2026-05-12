@@ -488,7 +488,8 @@ def render_recipe_update(recipe_id, field):
             # insert new requirements
             for requirement in input_entered:
                 insert_requirement_query = "INSERT INTO dietary_assignments (fk_recipe_id, fk_dietary_id) VALUES (?,?)"
-                execute_database_query(DATABASE, insert_requirement_query, (recipe_id, requirement['dietary_id']), commit_mode=True)
+                execute_database_query(DATABASE, insert_requirement_query, (recipe_id, requirement['dietary_id']),
+                                       commit_mode=True)
             flash("updated dietary tags")
             return redirect(f"/recipe/{recipe_id}")
         else:

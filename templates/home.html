@@ -1,1 +1,5 @@
 {% extends 'base.html' %}
+
+{% block main %}
+    <h3>Welcome {{ session['user_firstname'] }}</h3>
+{% endblock %}

@@ -622,6 +622,38 @@ def render_recipes():
                            filter_entered=filter_entered, sort_entered=sort_entered)
 
 
+@app.route('/admin', methods=['GET', "POST"])
+def render_admin_page():
+    """
+    renders a page that handles the deletion and creation of categories and dietary tags
+    :return: returns a rendered page
+    """
+    if not is_logged_in():
+        flash("need to be logged in order to edit")
+
+    if not session['is_admin']:
+        flash("You are not admin")
+
+    # get all users in the website
+    users_query = "SELECT * FROM users"
+    users = execute_database_query(DATABASE, users_query, row_factory_mode=True)
+
+    # handle changes
+    if request.method == "POST":
+        action = request.form.get('action')
+        if action == "Apply Promotions/Demotions":
+            for user in users:
+                status = request.form.get(f"{user['user_id']}_status")
+                update_query = "UPDATE users SET is_admin=? WHERE user_id=?"
+                if status is not None:
+                    execute_database_query(DATABASE, update_query, (1, user['user_id']), commit_mode=True)
+                else:
+                    execute_database_query(DATABASE, update_query, (0, user['user_id']), commit_mode=True)
+            flash('updated user status')
+            return redirect("/admin")
+    return render_template('admin.html', is_logged_in=is_logged_in(), users=users)
+
+
 @app.route('/login', methods=['GET', 'POST'])
 def render_login_page():
     """
@@ -638,25 +670,20 @@ def render_login_page():
         password_entered = request.form.get("password_entered")
 
         query = "SELECT user_id, user_email, user_firstname, user_password, is_admin FROM users WHERE user_email=?"
-        matching_users = execute_database_query(DATABASE, query, (email_entered,), fetch_one=True)
-        if matching_users is None:
+        user = execute_database_query(DATABASE, query, (email_entered,), row_factory_mode=True, fetch_one=True)
+        if user is None:
             flash("account does not exists")
             return redirect("/login")
-        try:
-            user_id, user_email, user_firstname, user_password, is_admin = matching_users
-        except IndexError:
-            flash(f"An an account with {email_entered} does not exist")
-            return redirect("/login?error=email+or+password+do+not+match")
 
         # add match password checking
-        if not bcrypt.check_password_hash(user_password, password_entered):
+        if not bcrypt.check_password_hash(user['user_password'], password_entered):
             flash("Password is incorrect")
             return redirect("/login?error=email+or+password+do+not+match")
 
-        session['user_id'] = user_id
-        session['user_email'] = user_email
-        session['user_firstname'] = user_firstname
-        if is_admin == 1:
+        session['user_id'] = user['user_id']
+        session['user_email'] = user['user_email']
+        session['user_firstname'] = user['user_firstname']
+        if user['is_admin'] == 1:
             session['is_admin'] = True
         else:
             session['is_admin'] = False
@@ -684,9 +711,7 @@ def render_signup_page():
 
         check_query = "SELECT user_email FROM users WHERE user_email=?"
         matched_user_email = execute_database_query(DATABASE, check_query, (email_entered,), fetch_one=True)
-        email, = matched_user_email
-
-        if email == email_entered:
+        if matched_user_email is not None:
             flash(f"An account with {email_entered} already exists")
             return redirect("/signup?error=account+already+exists")
 

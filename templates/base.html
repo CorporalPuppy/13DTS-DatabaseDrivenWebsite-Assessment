@@ -24,6 +24,9 @@
                     <a href="/signup">Signup</a>
                 {% endif %}
 
+                {% if session['is_admin'] %}
+                    <a href="/admin">Admin</a>
+                {% endif %}
             </div>
         </div>
     </nav>

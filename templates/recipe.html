@@ -61,6 +61,11 @@
                             {{ requirement['dietary_name'] }}
                         {% endfor %}
                     </td>
+                    <td>
+                        <form method="get" action="/recipe/update/{{ recipe['recipe_id'] }}/dietary_requirements">
+                            <input type="submit" value="Edit">
+                        </form>
+                    </td>
                 </tr>
 
                 <!-- Craft Row -->

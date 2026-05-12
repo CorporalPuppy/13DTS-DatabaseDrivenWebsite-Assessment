@@ -362,9 +362,14 @@ def render_recipe_update(recipe_id, field):
     recipe = convert_row_obj(recipe)
 
     # get input type of the field
-    if field != "ingredients":
+    if field == "ingredients":
+        # handle ingredients
+        input_type = ""
+    elif field == 'dietary_requirements':
+        input_type = ""
+    else:
         input_type_query = f"SELECT typeof({field}) FROM recipes " \
-                            f"INNER JOIN recipe_ingredients ON recipes.recipe_id = recipe_ingredients.fk_recipe_id"
+                           f"INNER JOIN recipe_ingredients ON recipes.recipe_id = recipe_ingredients.fk_recipe_id"
         input_type = execute_database_query(DATABASE, input_type_query, fetch_one=True)
         input_type = input_type[0]
         # change integer and text to relevant inputs
@@ -376,9 +381,18 @@ def render_recipe_update(recipe_id, field):
         # handle instructions being a textarea
         if field == "instructions":
             input_type = 'textarea'
-    else:
-        # handle ingredients
-        input_type = ""
+
+    # get all dietary requirements
+    # credit to: https://www.sqlitetutorial.net/sqlite-left-join/
+    dietary_query = "SELECT dietary_id, dietary_name, fk_recipe_id " \
+                    "FROM dietary_requirements LEFT JOIN dietary_assignments " \
+                    "ON dietary_requirements.dietary_id = dietary_assignments.fk_dietary_id " \
+                    "AND dietary_assignments.fk_recipe_id=?"
+    row_dietary = execute_database_query(DATABASE, dietary_query, (recipe_id,), row_factory_mode=True)
+    dietary_requirements = []
+    for requirement in row_dietary:
+        requirement = convert_row_obj(requirement)
+        dietary_requirements.append(requirement)
 
     # get all products
     # credit to: https://www.sqlitetutorial.net/sqlite-left-join/
@@ -423,6 +437,12 @@ def render_recipe_update(recipe_id, field):
                         amount_entered = 1
                     ingredient = {"product_id": product['product_id'], "amount": int(amount_entered)}
                     input_entered.append(ingredient)
+        elif field == 'dietary_requirements':
+            input_entered = []
+            for requirement in dietary_requirements:
+                if request.form.get(f"{requirement['dietary_id']}_status") is not None:
+                    requirements = {"dietary_id": requirement['dietary_id']}
+                    input_entered.append(requirements)
         else:
             flash("Internal Server Error - Contact Admin")
             return redirect('/recipes')
@@ -442,19 +462,31 @@ def render_recipe_update(recipe_id, field):
 
             flash(f"updated ingredients")
             return redirect(f"/recipe/{recipe_id}")
+        elif field == 'dietary_requirements':
+            # delete all previous isntances of a dietary requirement in the assignment
+            # credit to: https://www.sqlitetutorial.net/sqlite-delete/
+            delete_query = "DELETE FROM dietary_assignments WHERE fk_recipe_id=?"
+            execute_database_query(DATABASE, delete_query, (recipe_id,), commit_mode=True)
+            # insert new requirements
+            for requirement in input_entered:
+                insert_requirement_query = "INSERT INTO dietary_assignments (fk_recipe_id, fk_dietary_id) VALUES (?,?)"
+                execute_database_query(DATABASE, insert_requirement_query, (recipe_id, requirement['dietary_id']), commit_mode=True)
+            flash("updated dietary tags")
+            return redirect(f"/recipe/{recipe_id}")
         else:
             update_query = f"UPDATE recipes SET {field}=? WHERE recipe_id=?"
             execute_database_query(DATABASE, update_query, (input_entered, recipe_id), commit_mode=True)
 
             flash(f"updated {field.replace('_', ' ').title()}")
             return redirect(f"/recipe/{recipe_id}")
-    return render_template('update_recipe.html', field=field, recipe=recipe, input_type=input_type, products=products)
+    return render_template('update_recipe.html', field=field, recipe=recipe, input_type=input_type, products=products,
+                           dietary_requirements=dietary_requirements)
 
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
     # get all relevant dietary tags
-    dietary_requirements_query = "SELECT dietary_name, dietary_id FROM dietary_assignments " \
+    dietary_requirements_query = "SELECT dietary_name, dietary_id, fk_recipe_id FROM dietary_assignments " \
                                  "INNER JOIN dietary_requirements ON dietary_id=fk_dietary_id " \
                                  "WHERE fk_recipe_id=?"
     row_dietary_requirements = execute_database_query(DATABASE, dietary_requirements_query, (recipe_id,),

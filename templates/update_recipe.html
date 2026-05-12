@@ -60,6 +60,28 @@
                     </table>
                 </div>
             </div>
+        {% elif field == 'dietary_requirements' %}
+            <div class="form-group">
+                <div class="form-label">Dietary Tags</div>
+                <div class="form-element">
+                    <table>
+                        <tr>
+                            <th>Name</th>
+                            <th>Status</th>
+                        </tr>
+                        {% for dietary in dietary_requirements%}
+                            <tr>
+                                <td>{{ dietary['dietary_name'] }}</td>
+                                {% if dietary['fk_recipe_id'] is none %}
+                                    <td><input type="checkbox" name="{{ dietary['dietary_id'] }}_status" value="{{ dietary['dietary_id'] }}"></td>
+                                {% else %}
+                                    <td><input type="checkbox" name="{{ dietary['dietary_id'] }}_status" value="{{ dietary['dietary_id'] }}" checked></td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
         {% else %}
             <div class="form-group">
                 <div class="form-label">New {{ styled_field }}</div>

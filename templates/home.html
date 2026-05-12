@@ -1,5 +1,11 @@
 {% extends 'base.html' %}
 
 {% block main %}
-    <h3>Welcome {{ session['user_firstname'] }}</h3>
+    <h3>Welcome
+        {% if is_logged_in %}
+            {{ session['user_firstname'] }}
+        {% else %}
+            Guest
+        {% endif %}
+    </h3>
 {% endblock %}

@@ -14,27 +14,40 @@
                 <a href="/">The Kitchen Index</a>
             </div>
             <div class="navbar-links">
-                <div class="dropdown">
-                    <button class="dropbtn">New Entries <i class="fa fa-caret-down"></i></button>
-                    <div class="dropdown-content">
-                        <a href="/products/new">Create New Product Entry</a>
-                        <a href="/recipes/new">Create New Recipe Entry</a>
-                        <a href="/category/new">Create New Category</a>
-                        <a href="/dietary_requirements/new">Create New Dietary Tags</a>
+                {% if session.get('is_admin') == 1 %}
+                    <div class="dropdown">
+                        <button class="dropbtn">New Entries <i class="fa fa-caret-down"></i></button>
+                        <div class="dropdown-content">
+                            <a href="/products/new">Create New Product Entry</a>
+                            <a href="/recipes/new">Create New Recipe Entry</a>
+                            <a href="/category/new">Create New Category</a>
+                            <a href="/dietary_requirements/new">Create New Dietary Tags</a>
+                        </div>
                     </div>
-                </div>
+                {% endif %}
 
                 <a href="/products">Products</a>
                 <a href="/recipes">Recipes</a>
-                <a href="/login">Login</a>
-                {% if is_logged_in %}
-                    <a href="/logout">Logout</a>
-                {% else %}
-                    <a href="/signup">Signup</a>
-                {% endif %}
 
-                {% if session['is_admin'] %}
-                    <a href="/admin">Admin</a>
+                {% if is_logged_in %}
+                    <div class="dropdown">
+                        <button class="dropbtn">You <i class="fa fa-caret-down"></i></button>
+                        <div class="dropdown-content">
+                            <a href="/logout">Logout</a>
+                            {% if session['is_admin'] %}
+                                <a href="/admin">Admin</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="dropdown">
+                        <button class="dropbtn">Account <i class="fa fa-caret-down"></i></button>
+                        <div class="dropdown-content">
+                            <a href="/login">Login</a>
+                            <a href="/signup">Signup</a>
+                        </div>
+                    </div>
+
                 {% endif %}
             </div>
         </div>

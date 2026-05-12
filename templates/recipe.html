@@ -69,21 +69,22 @@
                 </tr>
 
                 <!-- Craft Row -->
-                {% if is_logged_in %}
-                    <tr>
-                        <th>Status</th>
-                        {% if craftable %}
-                            <td>
+                <tr>
+                    <th>Status</th>
+                    {% if craftable %}
+                        <td>
+                            {% if is_logged_in %}
                                 <form method="post">
                                     <button type="submit">Craft</button>
                                 </form>
-                            </td>
-                        {% else %}
-                            <td>Not Craftable</td>
-                        {% endif %}
-                    </tr>
-                {% endif %}
-                </tbody>
+                            {% else %}
+                                Craftable - <a href="/login">Login</a> to craft
+                            {% endif %}
+                        </td>
+                    {% else %}
+                        <td>Not Craftable</td>
+                    {% endif %}
+                </tr>
             </table>
         </div>
 

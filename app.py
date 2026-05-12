@@ -502,6 +502,19 @@ def render_recipe_update(recipe_id, field):
                            dietary_requirements=dietary_requirements)
 
 
+@app.route("/recipe/delete/<recipe_id>")
+def render_delete_recipe_confirmation(recipe_id):
+    """
+    handles the confirmation of deletion of recipes
+    :param recipe_id: contains the id of the recipe to be deleted
+    :return: returns rendered confirmation page
+    """
+    recipe_query = "SELECT recipe_id, recipe_name FROM recipes WHERE recipe_id=?"
+    recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), row_factory_mode=True, fetch_one=True)
+
+    return render_template("delete_recipe.html", recipe=recipe)
+
+
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
     # get all relevant dietary tags

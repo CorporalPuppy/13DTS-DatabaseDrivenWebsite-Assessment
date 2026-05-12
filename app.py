@@ -640,6 +640,9 @@ def render_recipes():
                            filter_entered=filter_entered, sort_entered=sort_entered)
 
 
+@app.route("/category/new", methods=['GET', 'POST'])
+def render_new_category_form():
+    
 @app.route('/admin', methods=['GET', "POST"])
 def render_admin_page():
     """
@@ -657,6 +660,9 @@ def render_admin_page():
     # get all users in the website
     users_query = "SELECT * FROM users"
     users = execute_database_query(DATABASE, users_query, row_factory_mode=True)
+    # get all categories
+    categories_query = "SELECT * FROM categories"
+    categories = execute_database_query(DATABASE, categories_query, row_factory_mode=True)
 
     # handle changes
     if request.method == "POST":
@@ -677,7 +683,9 @@ def render_admin_page():
             execute_database_query(DATABASE, delete_query, (user_id,), commit_mode=True)
             flash("account deleted")
             return redirect("/admin")
-    return render_template('admin.html', is_logged_in=is_logged_in(), users=users)
+        elif "delete_category_" in action:
+
+    return render_template('admin.html', is_logged_in=is_logged_in(), users=users, categories=categories)
 
 
 @app.route('/login', methods=['GET', 'POST'])

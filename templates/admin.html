@@ -52,6 +52,26 @@
         </table>
     </div>
     {# Delte&Create categories #}
+    <div>
+        <h3>Categories</h3>
+        <table class="table_details">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category['category_name'] }}</td>
+                    <td>
+                        <button type="submit" name="action" value="delete_category_{{ category['category_id'] }}">Delete</button>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {# Delete&Create dietary tags #}
 </form>
 {% endblock %}

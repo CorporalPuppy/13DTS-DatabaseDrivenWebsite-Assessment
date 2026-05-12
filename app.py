@@ -642,7 +642,21 @@ def render_recipes():
 
 @app.route("/category/new", methods=['GET', 'POST'])
 def render_new_category_form():
-    
+    if request.method == 'POST':
+        category_name_entered = request.form.get("category_name_entered").title()
+        # get all categories and try to simillar check
+        category_query = "SELECT * FROM categories"
+        categories = execute_database_query(DATABASE, category_query, row_factory_mode=True)
+        for category in categories:
+            if category['category_name'] == category_name_entered:
+                flash(f"{category_name_entered} already exists")
+                return redirect("/category/new")
+        insert_query = "INSERT INTO categories (category_name) VALUES (?)"
+        execute_database_query(DATABASE, insert_query, (category_name_entered,), commit_mode=True)
+        flash(f"added {category_name_entered} as a new category")
+        return redirect("/")
+    return render_template("new_category.html")
+
 @app.route('/admin', methods=['GET', "POST"])
 def render_admin_page():
     """
@@ -684,7 +698,11 @@ def render_admin_page():
             flash("account deleted")
             return redirect("/admin")
         elif "delete_category_" in action:
-
+            category_id = action.strip("delete_category_")
+            delete_query = "DELETE FROM categories WHERE category_id=?"
+            execute_database_query(DATABASE, delete_query, (category_id,), commit_mode=True)
+            flash("category deleted")
+            return redirect("/admin")
     return render_template('admin.html', is_logged_in=is_logged_in(), users=users, categories=categories)
 
 

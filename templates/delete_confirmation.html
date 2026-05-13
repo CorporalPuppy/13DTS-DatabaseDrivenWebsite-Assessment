@@ -3,7 +3,7 @@
 {% block main %}
 <form class="my_form" method="post">
     <div class="form-group">
-        <div class="form-label">Are you sure you want to delete <a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a>?</div>
+        <div class="form-label">Are you sure you want to delete <strong>{{ details[0] }}</strong>?</div>
         <div class="form-element"><input type="submit" name="action" value="Delete"><input type="submit" name="action" value="Cancel"></div>
     </div>
 </form>

@@ -503,19 +503,27 @@ def render_recipe_update(recipe_id, field):
                            dietary_requirements=dietary_requirements, is_logged_in=is_logged_in())
 
 
-@app.route("/recipe/delete/<recipe_id>")
-def render_delete_recipe_confirmation(recipe_id):
+@app.route("/delete/<table>/<primary_field_name>/<primary_key>/<field_name>", methods=["GET", "POST"])
+def render_delete_record_confirmation(table, primary_field_name, primary_key, field_name):
     """
     handles the confirmation of deletion of recipes
-    :param recipe_id: contains the id of the recipe to be deleted
+    :param primary_key: contains the primary key of the record deleted
     :return: returns rendered confirmation page
     """
-    recipe_query = "SELECT recipe_id, recipe_name FROM recipes WHERE recipe_id=?"
-    recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), row_factory_mode=True, fetch_one=True)
+    details_query = f"SELECT {field_name} FROM {table} WHERE {primary_field_name}=?"
+    details = execute_database_query(DATABASE, details_query, (primary_key,), fetch_one=True)
 
     if request.method == 'POST':
-        pass
-    return render_template("delete_recipe.html", recipe=recipe, is_logged_in=is_logged_in())
+        action = request.form.get("action")
+        if action == "Delete":
+            delete_query = f"DELETE FROM {table} WHERE {primary_field_name}=?"
+            execute_database_query(DATABASE, delete_query, (primary_key,), commit_mode=True)
+            flash(f"{details[0]} deleted")
+            return redirect("/admin")
+        else:
+            flash("deletion cancelled")
+            return redirect("/admin")
+    return render_template("delete_confirmation.html", details=details, is_logged_in=is_logged_in())
 
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
@@ -739,35 +747,19 @@ def render_admin_page():
             return redirect("/admin")
         elif "delete_user_" in action:
             user_id = action.strip("delete_user_")
-            delete_query = "DELETE FROM users WHERE user_id=?"
-            execute_database_query(DATABASE, delete_query, (user_id,), commit_mode=True)
-            flash("account deleted")
-            return redirect("/admin")
+            return redirect(f"/delete/users/user_id/{user_id}/user_email")
         elif "delete_category_" in action:
             category_id = action.strip("delete_category_")
-            delete_query = "DELETE FROM categories WHERE category_id=?"
-            execute_database_query(DATABASE, delete_query, (category_id,), commit_mode=True)
-            flash("category deleted")
-            return redirect("/admin")
+            return redirect(f"/delete/categories/category_id/{category_id}/category_name")
         elif "delete_dietary_" in action:
             dietary_id = action.strip("delete_dietary_")
-            delete_query = "DELETE FROM dietary_requirements WHERE dietary_id=?"
-            execute_database_query(DATABASE, delete_query, (dietary_id,), commit_mode=True)
-            flash("dietary tag deleted")
-            return redirect("/admin")
+            return redirect(f"/delete/dietary_requirements/dietary_id/{dietary_id}/dietary_name")
         elif "delete_product_" in action:
             product_id = action.strip("delete_product_")
-            delete_query = "DELETE FROM products WHERE product_id=?"
-            execute_database_query(DATABASE, delete_query, (product_id,), commit_mode=True)
-            flash("product deleted")
-            return redirect("/admin")
+            return redirect(f"/delete/products/product_id/{product_id}/product_name")
         elif "delete_recipe_" in action:
             recipe_id = action.strip("delete_recipe_")
-            return redirect(f"/recipe/delete/{recipe_id}")
-            delete_query = "DELETE FROM recipes WHERE recipe_id=?"
-            execute_database_query(DATABASE, delete_query, (recipe_id,), commit_mode=True)
-            flash("recipe deleted")
-            return redirect("/admin")
+            return redirect(f"/delete/recipes/recipe_id/{recipe_id}/recipe_name")
     return render_template('admin.html', is_logged_in=is_logged_in(), users=users, categories=categories,
                            dietary_requirements=dietary_requirements, products=products, recipes=recipes)
 

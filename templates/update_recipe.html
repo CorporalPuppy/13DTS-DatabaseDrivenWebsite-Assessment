@@ -9,7 +9,11 @@
         <!-- Elements -->
         {% if field == "instructions" %}
             <div class="form-group">
-                <div class="form-label">New {{ styled_field }} <br>Seperate steps witha new line</div>
+                <div class="form-label" style="width: 100%">
+                    <p><strong>New {{ styled_field }}</strong></p>
+                    <p><i>Seperate steps with a new line</i></p>
+                    <p>Don't add steps numbering/bullet as it will be automatically added</p>
+                </div>
                 <div class="form-element">
                     <textarea name="instructions_entered"></textarea>
                 </div>

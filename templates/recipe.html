@@ -45,11 +45,19 @@
 
                             <!-- Editor -->
                             {% if is_logged_in %}
-                                <td>
-                                    <form method="get" action="/recipe/update/{{ recipe['recipe_id'] }}/{{ key }}">
-                                        <input type="submit" value="Edit">
-                                    </form>
-                                </td>
+                                {% if key == 'bookmarked' %}
+                                    <td>
+                                        <form method="post">
+                                            <button type="submit" value="bookmark" name="action">Toggle</button>
+                                        </form>
+                                    </td>
+                                {% else %}
+                                    <td>
+                                        <form method="get" action="/recipe/update/{{ recipe['recipe_id'] }}/{{ key }}">
+                                            <input type="submit" value="Edit">
+                                        </form>
+                                    </td>
+                                {% endif %}
                             {% endif %}
                             </tr>
                         {% endif %}
@@ -77,7 +85,7 @@
                         <td>
                             {% if is_logged_in %}
                                 <form method="post">
-                                    <button type="submit">Craft</button>
+                                    <button type="submit" name="action" value="craft">Craft</button>
                                 </form>
                             {% else %}
                                 Craftable - <a href="/login">Login</a> to craft

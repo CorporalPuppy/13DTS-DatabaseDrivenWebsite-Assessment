@@ -578,30 +578,44 @@ def render_recipe(recipe_id):
     craftable = is_craftable(recipe_id)
 
     if request.method == 'POST':
-        # subtract products
-        # credit to: https://www.sqlitetutorial.net/sqlite-update/
-        for product in recipe['ingredients']:
-            new_quantity = product['amount_available'] - product['amount_needed']
-            update_query = "UPDATE products SET quantity=? WHERE product_id=?"
-            # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
-            execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), commit_mode=True)
-        # get current datetime
-        current_datetime = invert_datetime_obj_format(datetime.now())
-        # record craft to the log
-        history_query = "INSERT INTO crafting_history (fk_recipe_id, date_crafted, fk_user_id) VALUES (?,?,?)"
-        execute_database_query(DATABASE, history_query, (recipe['recipe_id'], current_datetime, session['user_id']),
-                               commit_mode=True)
-        # update crafting_amount in recipes
-        current_recipe_count_query = "SELECT crafting_count FROM recipes WHERE recipe_id=?"
-        current_crafting_count = execute_database_query(DATABASE, current_recipe_count_query, (recipe_id,),
-                                                        fetch_one=True, row_factory_mode=True)
-        current_crafting_count = int(current_crafting_count['crafting_count'])
+        action = request.form.get("action")
+        if action == "bookmark":
+            # toggle bookmark
+            bookmark_status_query = "SELECT bookmarked FROM recipes WHERE recipe_id=?"
+            bookmark_status = execute_database_query(DATABASE, bookmark_status_query, (recipe_id,), row_factory_mode=True, fetch_one=True)
+            if bookmark_status['bookmarked'] == 1:
+                new_status = 0
+            else:
+                new_status = 1
+            update_query = "UPDATE recipes SET bookmarked=? WHERE recipe_id=?"
+            execute_database_query(DATABASE, update_query, (new_status, recipe_id), commit_mode=True)
+            flash("bookmark toggled")
+            return redirect(f"/recipe/{recipe_id}")
+        if action == "craft":
+            # subtract products
+            # credit to: https://www.sqlitetutorial.net/sqlite-update/
+            for product in recipe['ingredients']:
+                new_quantity = product['amount_available'] - product['amount_needed']
+                update_query = "UPDATE products SET quantity=? WHERE product_id=?"
+                # UPDATE and INSERT use the same .commit() that INSERT in execute_database_query() uses
+                execute_database_query(DATABASE, update_query, (new_quantity, product['product_id']), commit_mode=True)
+            # get current datetime
+            current_datetime = invert_datetime_obj_format(datetime.now())
+            # record craft to the log
+            history_query = "INSERT INTO crafting_history (fk_recipe_id, date_crafted, fk_user_id) VALUES (?,?,?)"
+            execute_database_query(DATABASE, history_query, (recipe['recipe_id'], current_datetime, session['user_id']),
+                                   commit_mode=True)
+            # update crafting_amount in recipes
+            current_recipe_count_query = "SELECT crafting_count FROM recipes WHERE recipe_id=?"
+            current_crafting_count = execute_database_query(DATABASE, current_recipe_count_query, (recipe_id,),
+                                                            fetch_one=True, row_factory_mode=True)
+            current_crafting_count = int(current_crafting_count['crafting_count'])
 
-        recipe_count_query = "UPDATE recipes SET crafting_count=? WHERE recipe_id=?"
-        execute_database_query(DATABASE, recipe_count_query, (current_crafting_count + 1, recipe_id), commit_mode=True)
+            recipe_count_query = "UPDATE recipes SET crafting_count=? WHERE recipe_id=?"
+            execute_database_query(DATABASE, recipe_count_query, (current_crafting_count + 1, recipe_id), commit_mode=True)
 
-        flash(f"{recipe['recipe_name']} has been crafted")
-        return redirect('/recipes')
+            flash(f"{recipe['recipe_name']} has been crafted")
+            return redirect('/recipes')
     return render_template('recipe.html', recipe=recipe,
                            craftable=craftable, history=history, dietary_requirements=dietary_requirements,
                            is_logged_in=is_logged_in())

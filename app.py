@@ -763,6 +763,7 @@ def render_admin_page():
             return redirect("/admin")
         elif "delete_recipe_" in action:
             recipe_id = action.strip("delete_recipe_")
+            return redirect(f"/recipe/delete/{recipe_id}")
             delete_query = "DELETE FROM recipes WHERE recipe_id=?"
             execute_database_query(DATABASE, delete_query, (recipe_id,), commit_mode=True)
             flash("recipe deleted")

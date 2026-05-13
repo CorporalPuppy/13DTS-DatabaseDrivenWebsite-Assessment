@@ -893,6 +893,9 @@ def render_signup_page():
         password1_entered = request.form.get('password1_entered')
         password2_entered = request.form.get('password2_entered')
 
+        if first_name_entered == "" or last_name_entered == "":
+            flash("enter a valid first and last name")
+            return redirect("/login")
         if password1_entered != password2_entered:
             flash("Passwords do not match")
             return redirect("/signup?error=passwords+do+not+match")

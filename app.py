@@ -12,9 +12,10 @@ app.secret_key = 'lordofthemysteries'
 DATABASE = 'main_kitchen_db'
 
 
+# FUNCTIONS
 def is_logged_in():
     """
-    function that returns whether there is a user session going on
+    function that returns whether a user is logged in & updated the session keys
     :return: returns true or false
     """
     if session.get('user_id') is None:
@@ -26,7 +27,7 @@ def is_logged_in():
         user = execute_database_query(DATABASE, check_query, (session['user_id'],),
                                       row_factory_mode=True, fetch_one=True)
         if user is None:
-            flash("account error - account suddnely dosent exist")
+            flash("account error - account suddenly dosent exist")
             logout()
             return redirect("/login")
 
@@ -43,7 +44,6 @@ def is_logged_in():
         return True
 
 
-# FUNCTIONS
 def create_db_connection(db_file):
     """
        creates a connection with the specified database
@@ -61,14 +61,16 @@ def create_db_connection(db_file):
 def execute_database_query(db_file, query, field_parameters=(),
                            fetch_one=False, commit_mode=False, row_factory_mode=False):
     """
-    creates the table or the results from a specified database with the query(command)
-    :param commit_mode:
-    :param row_factory_mode:
-    :param fetch_one:
-    :param field_parameters: contains either a tuple or list but defaults to an empty tuple
+    creates an immutable table that contains all the specified query details
+    essentially acting as a solution for all sqlite commands
+    :param commit_mode: defaults to False and will be used when INSERT, UPDATE, DELETE are being used in the query
+    :param row_factory_mode: defaults to False and will return a sqlite row object when True
+    :param fetch_one: defaults to False and will return only 1 row if True
+    :param field_parameters: contains either a tuple or list
+            but defaults to an empty tuple of the parameters passed to the query
     :param db_file: a string that contains the database location
     :param query: a sqlite3 command that we will execute that contains the needs
-    :return: returns as 2d list with the records from the database
+    :return: returns a table that contains the query details and specifications
     """
     con = create_db_connection(db_file)
 
@@ -100,14 +102,15 @@ def execute_database_query(db_file, query, field_parameters=(),
 def convert_row_obj(row_obj):
     """
     Convert a sqlite3 row object to a native python object dictionary
-    :param row_obj:
+    :param row_obj: contains the sqlite3 row object to be converted
     :return: returns a python dictionary
     """
-    if isinstance(row_obj, dict):
+    if isinstance(row_obj, dict):  # double checks that target is a sqlite row object
         return row_obj
 
     keys = row_obj.keys()
     values = list(row_obj)  # credit to: https://www.w3schools.com/python/ref_func_list.asp
+
     python_dict = dict.fromkeys(keys)  # credit to: https://www.w3schools.com/python/ref_dictionary_fromkeys.asp
     for i in range(len(python_dict)):
         python_dict[keys[i]] = values[i]
@@ -115,11 +118,29 @@ def convert_row_obj(row_obj):
     return python_dict
 
 
+def convert_list_of_rows(target_list):
+    """
+    converts a list of row objects to a list of python lists
+    :param target_list: contains the list of row objects [RowObj, RowObj2, RowOb3]
+    :return: returns a list of python dictionaries rather than a list of row objects
+    """
+    new_list = []
+    # a fallback in case list is not a list of row objects
+    try:
+        for row in target_list:
+            row = convert_row_obj(row)
+            new_list.append(row)
+    except IndexError:
+        return target_list
+
+    return new_list
+
+
 def list_ingredients(recipe_id):
     """
     compiles all related ingredients and its information into a python list object
-    :param recipe_id: contains the recipe that we are compiling for
-    :return: returns a list of dictionary each representing an ingredient in the recipe
+    :param recipe_id: contains the recipe that we are compiling ingredients for
+    :return: returns a list of dictionaries each representing an ingredient in the recipe
     """
     # get all related products/ingredients to the recipe
     recipe_ingredients_query = "SELECT " \
@@ -133,10 +154,7 @@ def list_ingredients(recipe_id):
                                "WHERE recipe_id=?"
     recipe_ingredients = execute_database_query(DATABASE, recipe_ingredients_query, (recipe_id,), row_factory_mode=True)
     # compile contents into a list
-    ingredients = []
-    for ingredient in recipe_ingredients:
-        ingredient = convert_row_obj(ingredient)  # convert the dictionary into a python obj
-        ingredients.append(ingredient)
+    ingredients = convert_list_of_rows(recipe_ingredients)
 
     return ingredients
 
@@ -149,12 +167,12 @@ def invert_datetime_obj_format(target):
     """
     # credit to: https://www.w3schools.com/python/python_datetime.asp
     standard_format = "%Y-%m-%d %H:%M"
-    # handle inversion
-    if isinstance(target, datetime):
+
+    if isinstance(target, datetime):  # convert datetime to string
         # convert to a string
         inverted_result = target.strftime(standard_format)
         return inverted_result
-    else:
+    else:  # convert string to datetime
         # credit to: https://www.geeksforgeeks.org/python/python-datetime-strptime-function/
         inverted_result = datetime.strptime(target, standard_format)
         return inverted_result
@@ -162,14 +180,14 @@ def invert_datetime_obj_format(target):
 
 def is_craftable(recipe_id):
     """
-    checks wether the recipe is craftable or not
+    checks whether the recipe is craftable or not
     :param recipe_id: refers to the recipe that is being checked
     :return: returns a true or false
     """
     # get all ingredients of the recipe into a 2d list
     ingredients = list_ingredients(recipe_id)
     craftable = False
-    craftable_points = 0
+    craftable_points = 0  # should match the length of the ingredient list
     for product in ingredients:
         if product['amount_available'] >= product['amount_needed']:
             craftable_points += 1
@@ -179,20 +197,29 @@ def is_craftable(recipe_id):
     return craftable
 
 
+# ROUTES
 @app.route('/')
-def render_home_page():  # put application's code here
+def render_home_page():
+    """
+    renders the home page of the website
+    :return: returns a rendered website
+    """
     return render_template('home.html', is_logged_in=is_logged_in())
 
 
 @app.route('/products', methods=["GET", "POST"])
 def render_products():
-    # get sort methods
+    """
+    renders a list viewer that displays all the products in the database
+    :return: returns a rendered view of the products
+    """
+    # get sort settings
     if request.form.get("sort") is not None:
         sort_entered = request.form.get("sort")
     else:
         sort_entered = "name_asc"
 
-    sort_dict = {
+    sort_dict = {  # used for convertion of string name keys to actually query commands
         "name_asc": "product_name ASC",
         "name_desc": "product_name DESC",
         "quantity_asc": "quantity ASC",
@@ -207,39 +234,42 @@ def render_products():
                          "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id " \
                          f"ORDER BY {sort_entered}"
     row_products = execute_database_query(DATABASE, list_product_query, row_factory_mode=True)
+    products = convert_list_of_rows(row_products)
 
-    # convert sqlite3 row objects into python obj dictionary
-    products = []
-    for product in row_products:
-        modded_row = convert_row_obj(product)
-        products.append(modded_row)
-
-    # revert sort entered
+    # revert sort entered to original
     sort_entered = request.form.get('sort')
     return render_template('products.html', products=products, is_logged_in=is_logged_in(), sort_entered=sort_entered)
 
 
 @app.route('/product/<product_id>', methods=['GET', 'POST'])
 def render_product(product_id):
+    """
+    renders a page with all the details of the specified product
+    :param product_id: the primary key of the product being displayed
+    :return: a rendered detailed viewer
+    """
     list_product_query = "SELECT " \
                          "products.product_id, products.product_name, products.quantity, products.size, " \
                          "categories.category_id, categories.category_name " \
                          "FROM products INNER JOIN categories ON categories.category_id = products.fk_category_id " \
                          "WHERE product_id=?"
     product = execute_database_query(DATABASE, list_product_query, (product_id,), row_factory_mode=True, fetch_one=True)
-
-    # convert sqlite 3 row objects into python obj dictionary
     product = convert_row_obj(product)
-    headers = ["Quantity", "Average Size", "Food Category"]
-    return render_template('product.html', product=product, headers=headers, is_logged_in=is_logged_in())
+
+    return render_template('product.html', product=product, is_logged_in=is_logged_in())
 
 
 @app.route('/products/new', methods=['GET', 'POST'])
 def render_new_products():
+    """
+    renders a form to fill out for new products you want to add
+    :return: a form for all product details
+    """
     if request.method == 'POST':
         product_name_entered = request.form.get('product_name_entered').title()
         product_quantity_entered = int(request.form.get('product_quantity_entered'))
         category_id_entered = int(request.form.get('category_id_entered'))
+        # default size entered to 0
         try:
             average_size_entered = int(request.form.get('average_size_entered'))
         except ValueError:
@@ -247,6 +277,7 @@ def render_new_products():
 
         products_query = "SELECT product_name FROM products WHERE product_name=?"
         results = execute_database_query(DATABASE, products_query, (product_name_entered,))
+        # check if a product matches the one entered
         for row in results:
             if row[0] == product_name_entered:
                 flash(f"{product_name_entered} already exists")
@@ -268,6 +299,12 @@ def render_new_products():
 
 @app.route('/product/update/<product_id>/<field>', methods=['GET', 'POST'])
 def render_update_products(product_id, field):
+    """
+    renders a page that handles the change of a value in products
+    :param product_id: the primary key of the product
+    :param field: the table field that is affected and changed
+    :return: a rendered form to fill out
+    """
     # find out what table the field is related to
     if "category" in field:
         table_name = 'categories'
@@ -296,9 +333,7 @@ def render_update_products(product_id, field):
     row_categories = execute_database_query(DATABASE, categories_query, (product['category_id'],),
                                             row_factory_mode=True)
     # convert sqlite row objects to python objects
-    categories = []
-    for category in row_categories:
-        categories.append(convert_row_obj(category))
+    categories = convert_list_of_rows(row_categories)
 
     # handle post request to update values
     if request.method == 'POST':
@@ -326,6 +361,10 @@ def render_update_products(product_id, field):
 
 @app.route('/recipes/new', methods=["GET", "POST"])
 def render_new_recipes():
+    """
+    renders a form to fill out for new recipes you want to add
+    :return: a form to fill out for all recipe details
+    """
     products_query = "SELECT product_id, product_name FROM products"
     products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
 
@@ -375,12 +414,18 @@ def render_new_recipes():
 
 @app.route('/recipe/update/<recipe_id>/<field>', methods=['GET', "POST"])
 def render_recipe_update(recipe_id, field):
+    """
+    renders a page that handles the change of a value in a recipe
+    :param recipe_id: the primary key of the recipe
+    :param field: the table field name that is affected and change
+    :return: a rendered form to fill out
+    """
     # get recipe details
     recipe_detail_query = "SELECT * FROM recipes WHERE recipe_id=?"
     recipe = execute_database_query(DATABASE, recipe_detail_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
     recipe = convert_row_obj(recipe)
 
-    # get input type of the field
+    # set input type of the field
     if field == "ingredients":
         # handle ingredients
         input_type = ""
@@ -408,10 +453,7 @@ def render_recipe_update(recipe_id, field):
                     "ON dietary_requirements.dietary_id = dietary_assignments.fk_dietary_id " \
                     "AND dietary_assignments.fk_recipe_id=?"
     row_dietary = execute_database_query(DATABASE, dietary_query, (recipe_id,), row_factory_mode=True)
-    dietary_requirements = []
-    for requirement in row_dietary:
-        requirement = convert_row_obj(requirement)
-        dietary_requirements.append(requirement)
+    dietary_requirements = convert_list_of_rows(row_dietary)
 
     # get all products
     # credit to: https://www.sqlitetutorial.net/sqlite-left-join/
@@ -421,10 +463,7 @@ def render_recipe_update(recipe_id, field):
                      "ON products.product_id = recipe_ingredients.fk_product_id " \
                      "AND recipe_ingredients.fk_recipe_id=?"
     row_products = execute_database_query(DATABASE, products_query, (recipe_id,), row_factory_mode=True)
-
-    products = []
-    for product in row_products:
-        products.append(convert_row_obj(product))
+    products = convert_list_of_rows(row_products)
 
     # handle post request
     if request.method == "POST":
@@ -482,7 +521,7 @@ def render_recipe_update(recipe_id, field):
             flash(f"updated ingredients")
             return redirect(f"/recipe/{recipe_id}")
         elif field == 'dietary_requirements':
-            # delete all previous isntances of a dietary requirement in the assignment
+            # delete all previous instances of a dietary requirement in the assignment
             # credit to: https://www.sqlitetutorial.net/sqlite-delete/
             delete_query = "DELETE FROM dietary_assignments WHERE fk_recipe_id=?"
             execute_database_query(DATABASE, delete_query, (recipe_id,), commit_mode=True)
@@ -506,7 +545,10 @@ def render_recipe_update(recipe_id, field):
 @app.route("/delete/<table>/<primary_field_name>/<primary_key>/<field_name>", methods=["GET", "POST"])
 def render_delete_record_confirmation(table, primary_field_name, primary_key, field_name):
     """
-    handles the confirmation of deletion of recipes
+    handles the confirmation of deletion of any record
+    :param field_name: the table field name that is affected and whose value is being changed
+    :param primary_field_name: the name of the primary key field name of the record
+    :param table: the table that is being affected and used
     :param primary_key: contains the primary key of the record deleted
     :return: returns rendered confirmation page
     """
@@ -528,17 +570,18 @@ def render_delete_record_confirmation(table, primary_field_name, primary_key, fi
 
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
+    """
+    renders a page with all the details of the specifed recipe
+    :param recipe_id: the primary key of the recipe being displayed
+    :return: a rendered detailed viewer
+    """
     # get all relevant dietary tags
     dietary_requirements_query = "SELECT dietary_name, dietary_id, fk_recipe_id FROM dietary_assignments " \
                                  "INNER JOIN dietary_requirements ON dietary_id=fk_dietary_id " \
                                  "WHERE fk_recipe_id=?"
     row_dietary_requirements = execute_database_query(DATABASE, dietary_requirements_query, (recipe_id,),
                                                       row_factory_mode=True)
-    # convert dietary requirements to normal python
-    dietary_requirements = []
-    for requirement in row_dietary_requirements:
-        requirement = convert_row_obj(requirement)
-        dietary_requirements.append(requirement)
+    dietary_requirements = convert_list_of_rows(row_dietary_requirements)
 
     # get all relevant crafting history details
     history_query = "SELECT " \
@@ -556,7 +599,7 @@ def render_recipe(recipe_id):
         record['date_crafted'] = record['date_crafted'].strftime("%d %b %Y - %I:%M%p")
         history.append(record)
 
-    # get all relevant recipe deatails
+    # get all relevant recipe details
     recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
                    "recipes.recipe_image, recipes.crafting_count, recipes.bookmarked " \
                    "FROM recipes WHERE recipes.recipe_id=?"
@@ -582,7 +625,8 @@ def render_recipe(recipe_id):
         if action == "bookmark":
             # toggle bookmark
             bookmark_status_query = "SELECT bookmarked FROM recipes WHERE recipe_id=?"
-            bookmark_status = execute_database_query(DATABASE, bookmark_status_query, (recipe_id,), row_factory_mode=True, fetch_one=True)
+            bookmark_status = execute_database_query(DATABASE, bookmark_status_query, (recipe_id,),
+                                                     row_factory_mode=True, fetch_one=True)
             if bookmark_status['bookmarked'] == 1:
                 new_status = 0
             else:
@@ -612,7 +656,8 @@ def render_recipe(recipe_id):
             current_crafting_count = int(current_crafting_count['crafting_count'])
 
             recipe_count_query = "UPDATE recipes SET crafting_count=? WHERE recipe_id=?"
-            execute_database_query(DATABASE, recipe_count_query, (current_crafting_count + 1, recipe_id), commit_mode=True)
+            execute_database_query(DATABASE, recipe_count_query, (current_crafting_count + 1, recipe_id),
+                                   commit_mode=True)
 
             flash(f"{recipe['recipe_name']} has been crafted")
             return redirect('/recipes')
@@ -623,6 +668,10 @@ def render_recipe(recipe_id):
 
 @app.route('/recipes', methods=["GET", "POST"])
 def render_recipes():
+    """
+    renders a viwer that displays all the recipes in the database
+    :return: a rendered view of the recipes
+    """
     # get filter set otherwise there are none
     if request.form.get("filter") is not None:
         filter_entered = request.form.get("filter")
@@ -681,17 +730,24 @@ def render_recipes():
 
 @app.route("/category/new", methods=['GET', 'POST'])
 def render_new_category_form():
+    """
+    renders a form to fill out for the creation of a new category
+    :return: a rendered form to fill out
+    """
     if request.method == 'POST':
         category_name_entered = request.form.get("category_name_entered").title()
-        # get all categories and try to simillar check
+        # get all categories and try to similar check
         category_query = "SELECT * FROM categories"
         categories = execute_database_query(DATABASE, category_query, row_factory_mode=True)
+        # check if category entered already exists
         for category in categories:
             if category['category_name'] == category_name_entered:
                 flash(f"{category_name_entered} already exists")
                 return redirect("/category/new")
+
         insert_query = "INSERT INTO categories (category_name) VALUES (?)"
         execute_database_query(DATABASE, insert_query, (category_name_entered,), commit_mode=True)
+
         flash(f"added {category_name_entered} as a new category")
         return redirect("/")
     return render_template("new_category.html", is_logged_in=is_logged_in())
@@ -699,11 +755,16 @@ def render_new_category_form():
 
 @app.route("/dietary_requirements/new", methods=['GET', 'POST'])
 def render_new_dietary_requirement_form():
+    """
+    renders a form to fill out for the creation of a new dietary requirement
+    :return: a rendered form to fill out
+    """
     if request.method == 'POST':
         dietary_name_entered = request.form.get('dietary_name_entered').title()
         # match and get all dietary requirements
         dietary_query = "SELECT * FROM dietary_requirements"
         dietary_requirements = execute_database_query(DATABASE, dietary_query, row_factory_mode=True)
+        # check if dietary requirement entered already exists
         for dietary in dietary_requirements:
             if dietary['dietary_name'] == dietary_name_entered:
                 flash(f"{dietary_name_entered} already exists")
@@ -711,6 +772,7 @@ def render_new_dietary_requirement_form():
         # insert new dietary
         insert_query = "INSERT INTO dietary_requirements (dietary_name) VALUES (?)"
         execute_database_query(DATABASE, insert_query, (dietary_name_entered,), commit_mode=True)
+
         flash(f"added {dietary_name_entered} as a new dietary tag")
         return redirect("/")
     return render_template("new_dietary_requirements.html", is_logged_in=is_logged_in())
@@ -719,7 +781,7 @@ def render_new_dietary_requirement_form():
 @app.route('/admin', methods=['GET', "POST"])
 def render_admin_page():
     """
-    renders a page that handles the deletion and creation of categories and dietary tags
+    renders a page that handles the deletion of categories and dietary tags
     :return: returns a rendered page
     """
     if not is_logged_in():
@@ -804,6 +866,7 @@ def render_login_page():
             flash("Password is incorrect")
             return redirect("/login?error=email+or+password+do+not+match")
 
+        # save user details to session dictionary
         session['user_id'] = user['user_id']
         session['user_email'] = user['user_email']
         session['user_firstname'] = user['user_firstname']
@@ -819,6 +882,10 @@ def render_login_page():
 
 @app.route('/signup', methods=['GET', 'POST'])
 def render_signup_page():
+    """
+    handles the creation of a new account in the database
+    :return: a form to fill out for new users
+    """
     if request.method == 'POST':
         first_name_entered = request.form.get('first_name_entered').strip().title()
         last_name_entered = request.form.get('last_name_entered').strip().title()
@@ -844,6 +911,7 @@ def render_signup_page():
         execute_database_query(DATABASE, signup_query,
                                (first_name_entered, last_name_entered, email_entered, hashed_password),
                                commit_mode=True)
+
         flash(f"An account with {email_entered} has been created. Log in to continue")
         return redirect("/login")
     return render_template('signup.html', is_logged_in=is_logged_in())
@@ -851,8 +919,13 @@ def render_signup_page():
 
 @app.route("/logout")
 def logout():
+    """
+    logs and clears all the data of the user in the current session of the user
+    :return: a logged out message and back to home page
+    """
     flash(f"Goodbye {session['user_firstname']}")
     session.clear()
+
     return redirect("/?message=see+you+next+time")
 
 

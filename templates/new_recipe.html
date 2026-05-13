@@ -9,10 +9,13 @@
     </div>
 
     <div class="form-group">
-        <div class="form-label">Instructions: </div>
+        <div class="form-label" style="width: 100%">
+            <p><strong>New {{ styled_field }}</strong></p>
+            <p><i>Seperate steps with a new line</i></p>
+            <p>Don't add steps numbering/bullet as it will be automatically added</p>
+        </div>
         <div class="form-element">
-            <p>Separate steps by entering a new line</p>
-            <textarea name="instructions_entered" required></textarea>
+            <textarea name="instructions_entered"></textarea>
         </div>
     </div>
 

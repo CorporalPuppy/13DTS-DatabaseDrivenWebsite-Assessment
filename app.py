@@ -1,15 +1,20 @@
 from flask import Flask, render_template, request, redirect, session, flash
 
+import os
 import sqlite3
 from sqlite3 import Error
 from flask_bcrypt import Bcrypt
 from datetime import datetime
-
-app = Flask(__name__)
-bcrypt = Bcrypt(app)
-app.secret_key = 'lordofthemysteries'
+from werkzeug.utils import secure_filename
 
 DATABASE = 'main_kitchen_db'
+UPLOAD_FOLDER = "./static/assets/recipe_images"  # path to the folder used to upload recipe images
+ALLOWED_EXTENSIONS = {"png", 'jpg', 'jpeg'}  # allowed file extensions for the images
+
+app = Flask(__name__)
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+bcrypt = Bcrypt(app)
+app.secret_key = 'lordofthemysteries'
 
 
 # FUNCTIONS
@@ -97,6 +102,20 @@ def execute_database_query(db_file, query, field_parameters=(),
         results = cur.fetchall()
     con.close()
     return results
+
+
+def allowed_file(filename):
+    """
+    checks if the file entered is in acceptable format
+    :param filename: references the name of the file checked('example.jpg')
+    :return: returns True or False
+    """
+    # credit to: https://flask.palletsprojects.com/en/stable/patterns/fileuploads/
+    # essentially we are splitting the filename from the name and the extension
+    # we then check if that extension matches any of the ones specified in ALLOWED_EXTENSIONS
+    # rsplit() is just split() but starting from the right
+    # sure we are separating the extensions and not anything else
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 def convert_row_obj(row_obj):
@@ -373,6 +392,12 @@ def render_new_recipes():
         instructions_entered = request.form.get("instructions_entered")  # a string with \r\n to separate them
         image_uploaded = request.form.get('image_entered')  # returns the file name with extension
 
+        # credit to: https://flask.palletsprojects.com/en/stable/patterns/fileuploads/
+        file = request.files.get("image_entered")
+        if file and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+
         # get ingredients
         ingredients_entered = []
         for product in products:
@@ -391,10 +416,16 @@ def render_new_recipes():
         instructions_entered = str(instructions_entered)
 
         # insert recipe
-        insert_recipe_query = "INSERT INTO recipes (recipe_name, instructions, recipe_image) " \
-                              "VALUES (?,?,?)"
-        execute_database_query(DATABASE, insert_recipe_query,
-                               (recipe_name_entered, instructions_entered, image_uploaded), commit_mode=True)
+        if file and allowed_file(file.filename):
+            insert_recipe_query = "INSERT INTO recipes (recipe_name, instructions, recipe_image) " \
+                                  "VALUES (?,?,?)"
+            execute_database_query(DATABASE, insert_recipe_query,
+                                   (recipe_name_entered, instructions_entered, filename), commit_mode=True)
+        else:
+            insert_recipe_query = "INSERT INTO recipes (recipe_name, instructions) " \
+                                  "VALUES (?,?)"
+            execute_database_query(DATABASE, insert_recipe_query,
+                                   (recipe_name_entered, instructions_entered), commit_mode=True)
         # get the recipe_id
         latest_recipe_query = "SELECT recipe_id FROM recipes ORDER BY recipe_id DESC"
         latest_recipe = execute_database_query(DATABASE, latest_recipe_query, fetch_one=True, row_factory_mode=True)
@@ -607,7 +638,6 @@ def render_recipe(recipe_id):
     recipe = convert_row_obj(recipe)
     recipe['instructions'] = eval(recipe['instructions'])
     recipe['ingredients'] = list_ingredients(recipe_id)
-
     # create a new key,value with proper header names
     # pass the headings for the main details
     headers = {}

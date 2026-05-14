@@ -6,6 +6,7 @@
 
 
 {% block main %}
+{#    Filters and Sort #}
 <form method="post">
     <fieldset>
         <legend>Filters:</legend>
@@ -30,8 +31,8 @@
             <select name="sort" id="sort">
                 <option value="name_asc" {% if sort_entered == 'name_asc' %}selected{% endif %}>Name Asc</option>
                 <option value="name_desc" {% if sort_entered == 'name_desc' %}selected{% endif %}>Name Desc</option>
-                <option value="count_asc" {% if sort_entered == 'count_asc' %}selected{% endif %}>Crafting Count Asc</option>
-                <option value="count_desc" {% if sort_entered == 'count_desc' %}selected{% endif %}>Crafting Count Desc</option>
+{#                <option value="count_asc" {% if sort_entered == 'count_asc' %}selected{% endif %}>Crafting Count Asc</option>#}
+{#                <option value="count_desc" {% if sort_entered == 'count_desc' %}selected{% endif %}>Crafting Count Desc</option>#}
             </select>
         </div>
         <div>
@@ -47,14 +48,15 @@
     </fieldset>
 </form>
 
+{# List Recipes #}
 <div class="products">
-{% for recipe in recipes %}
-    <div class="product-box">
-        <h3 class="product-box-heading"><a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a></h3>
-        <div class="product-box-info">
-            <img src="/static/assets/recipe_images/{{ recipe['recipe_image'] }}">
+    {% for recipe in recipes %}
+        <div class="product-box">
+            <h3 class="product-box-heading"><a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a></h3>
+            <div class="product-box-info">
+                <img src="/static/assets/recipe_images/{{ recipe['recipe_image'] }}">
+            </div>
         </div>
-    </div>
-{% endfor %}
+    {% endfor %}
 </div>
 {% endblock %}

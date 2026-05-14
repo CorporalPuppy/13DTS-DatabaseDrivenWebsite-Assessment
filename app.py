@@ -395,6 +395,8 @@ def render_new_recipes():
         # credit to: https://flask.palletsprojects.com/en/stable/patterns/fileuploads/
         file = request.files.get("image_entered")
         if file and allowed_file(file.filename):
+            # change the file name entered to a safer and more compatible format
+            # save the file to the path with the new name
             filename = secure_filename(file.filename)
             file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
 

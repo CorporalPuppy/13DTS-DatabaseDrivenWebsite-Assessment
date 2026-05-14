@@ -372,6 +372,7 @@ def render_new_recipes():
         recipe_name_entered = request.form.get('recipe_name_entered')
         instructions_entered = request.form.get("instructions_entered")  # a string with \r\n to separate them
         image_uploaded = request.form.get('image_entered')  # returns the file name with extension
+        credit_entered = request.form.get('credit_entered')
 
         # get ingredients
         ingredients_entered = []
@@ -391,10 +392,10 @@ def render_new_recipes():
         instructions_entered = str(instructions_entered)
 
         # insert recipe
-        insert_recipe_query = "INSERT INTO recipes (recipe_name, instructions, recipe_image) " \
-                              "VALUES (?,?,?)"
+        insert_recipe_query = "INSERT INTO recipes (recipe_name, instructions, recipe_image, credit) " \
+                              "VALUES (?,?,?,?)"
         execute_database_query(DATABASE, insert_recipe_query,
-                               (recipe_name_entered, instructions_entered, image_uploaded), commit_mode=True)
+                               (recipe_name_entered, instructions_entered, image_uploaded, credit_entered), commit_mode=True)
         # get the recipe_id
         latest_recipe_query = "SELECT recipe_id FROM recipes ORDER BY recipe_id DESC"
         latest_recipe = execute_database_query(DATABASE, latest_recipe_query, fetch_one=True, row_factory_mode=True)
@@ -501,6 +502,8 @@ def render_recipe_update(recipe_id, field):
                 if request.form.get(f"{requirement['dietary_id']}_status") is not None:
                     requirements = {"dietary_id": requirement['dietary_id']}
                     input_entered.append(requirements)
+        elif field == 'credit':
+            input_entered = request.form.get(f"{field}_entered")
         else:
             flash("Internal Server Error - Contact Admin")
             return redirect('/recipes')
@@ -601,7 +604,7 @@ def render_recipe(recipe_id):
 
     # get all relevant recipe details
     recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
-                   "recipes.recipe_image, recipes.crafting_count, recipes.bookmarked " \
+                   "recipes.recipe_image, recipes.crafting_count, recipes.bookmarked, recipes.credit " \
                    "FROM recipes WHERE recipes.recipe_id=?"
     recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
     recipe = convert_row_obj(recipe)

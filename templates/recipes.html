@@ -9,20 +9,19 @@
 {#    Filters and Sort #}
 <form method="post">
     <fieldset>
-        <legend>Filters:</legend>
+        <legend>Filters&Sort</legend>
         <div>
-            <label>
-                <select name="filter">
-                    <option value="bookmarked" {% if filter_entered == 'bookmarked' %}selected{% endif %}>Bookmarked</option>
-                    <option value="craftable" {% if filter_entered == 'craftable' %}selected{% endif %}>Craftable</option>
-                    <option value="none"
-                            {% if filter_entered == 'none' or filter_entered != 'bookmarked' and filter_entered != 'craftable' %}
-                            selected
-                            {% endif %}>
-                        None
-                    </option>
-                </select>
-            </label>
+            <label for="filter"><strong>Filter By:</strong></label>
+            <select name="filter" id="filter">
+                <option value="bookmarked" {% if filter_entered == 'bookmarked' %}selected{% endif %}>Bookmarked</option>
+                <option value="craftable" {% if filter_entered == 'craftable' %}selected{% endif %}>Craftable</option>
+                <option value="none"
+                        {% if filter_entered == 'none' or filter_entered != 'bookmarked' and filter_entered != 'craftable' %}
+                        selected
+                        {% endif %}>
+                    None
+                </option>
+            </select>
         </div>
 {#        <div>#}
 {#            <input id="filter-bookmarked" type="radio" name="filter" value="bookmarked"#}

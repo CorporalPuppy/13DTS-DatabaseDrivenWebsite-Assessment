@@ -810,7 +810,13 @@ def render_admin_page():
 
     # handle changes
     if request.method == "POST":
-        actions_list = ["user", "category", "dietary", "product", "recipe"]
+        tables = [
+            {"table": "users", "pk": "user_id", "input_name": "delete_user", "field_name": "user_email"},
+            {"table": "categories", "pk": "category_id", "input_name": "delete_category", "field_name": "category_name"},
+            {"table": "dietary_requirements", "pk": "dietary_id", "input_name": "delete_dietary", "field_name": "dietary_name"},
+            {"table": "products", "pk": "product_id", "input_name": "delete_product", "field_name": "product_name"},
+            {"table": "recipes", "pk": "recipe_id", "input_name": "delete_recipe", "field_name": "recipe_name"}
+        ]
         action = request.form.get('action')
         if action == "Apply Promotions/Demotions":
             for user in users:
@@ -822,25 +828,11 @@ def render_admin_page():
                     execute_database_query(DATABASE, update_query, (0, user['user_id']), commit_mode=True)
             flash('updated user status')
             return redirect("/admin")
-        # for action_key in actions_list:
-        #     if f"delete_{action_key}" in action:
-        #         action_key_id = request.form.get(f"{action_key}_id")
-        #         return redirect(f"/delete/")
-        elif "delete_user" in action:
-            user_id = request.form.get("user_id")
-            return redirect(f"/delete/users/user_id/{user_id}/user_email")
-        elif "delete_category" in action:
-            category_id = request.form.get("category_id")
-            return redirect(f"/delete/categories/category_id/{category_id}/category_name")
-        elif "delete_dietary" in action:
-            dietary_id = request.form.get("dietary_id")
-            return redirect(f"/delete/dietary_requirements/dietary_id/{dietary_id}/dietary_name")
-        elif "delete_product" in action:
-            product_id = request.form.get("product_id")
-            return redirect(f"/delete/products/product_id/{product_id}/product_name")
-        elif "delete_recipe" in action:
-            recipe_id = request.form.get("recipe_id")
-            return redirect(f"/delete/recipes/recipe_id/{recipe_id}/recipe_name")
+        for row in tables:
+            if row["input_name"] in action:
+                row_id = request.form.get(f"{row['pk']}")
+                return redirect(f"/delete/{row['table']}/{row['pk']}/{row_id}/{row['field_name']}")
+
     return render_template('admin.html', is_logged_in=is_logged_in(), users=users, categories=categories,
                            dietary_requirements=dietary_requirements, products=products, recipes=recipes)
 

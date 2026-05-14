@@ -388,16 +388,23 @@ def render_new_recipes():
     products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
 
     if request.method == "POST":
-        recipe_name_entered = request.form.get('recipe_name_entered')
+        recipe_name_entered = request.form.get('recipe_name_entered').title().strip()
         instructions_entered = request.form.get("instructions_entered")  # a string with \r\n to separate them
         image_uploaded = request.form.get('image_entered')  # returns the file name with extension
 
+        # check if recipe name already exists
+        match_query = "SELECT recipe_name FROM recipes WHERE recipe_name=?"
+        mathes = execute_database_query(DATABASE, match_query, (recipe_name_entered,), fetch_one=True)
+        if mathes is None:
+            flash(f"{recipe_name_entered} already exists")
+            return redirect("/recipes/new")
         # credit to: https://flask.palletsprojects.com/en/stable/patterns/fileuploads/
         file = request.files.get("image_entered")
         if file and allowed_file(file.filename):
             # change the file name entered to a safer and more compatible format
             # save the file to the path with the new name
-            filename = secure_filename(file.filename)
+            filename = recipe_name_entered + "-" + file.filename
+            filename = secure_filename(filename)
             file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
 
         # get ingredients

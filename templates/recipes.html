@@ -11,20 +11,34 @@
     <fieldset>
         <legend>Filters:</legend>
         <div>
-            <input id="filter-bookmarked" type="radio" name="filter" value="bookmarked"
-                    {% if filter_entered == 'bookmarked' %}checked{% endif %}>
-            <label for="filter-bookmarked">Bookmarked</label>
+            <label>
+                <select name="filter">
+                    <option value="bookmarked" {% if filter_entered == 'bookmarked' %}selected{% endif %}>Bookmarked</option>
+                    <option value="craftable" {% if filter_entered == 'craftable' %}selected{% endif %}>Craftable</option>
+                    <option value="none"
+                            {% if filter_entered == 'none' or filter_entered != 'bookmarked' and filter_entered != 'craftable' %}
+                            selected
+                            {% endif %}>
+                        None
+                    </option>
+                </select>
+            </label>
         </div>
-        <div>
-            <input id="filter-craftable" type="radio" name="filter" value="craftable"
-                    {% if filter_entered == 'craftable' %}checked{% endif %}>
-            <label for="filter-craftable">Craftable</label>
-        </div>
-        <div>
-            <input id="filter-none" type="radio" name="filter" value="none"
-                    {% if filter_entered == 'none' or filter_entered != 'bookmarked' and filter_entered != 'craftable' %}checked{% endif %}>
-            <label for="filter-none">None</label>
-        </div>
+{#        <div>#}
+{#            <input id="filter-bookmarked" type="radio" name="filter" value="bookmarked"#}
+{#                    {% if filter_entered == 'bookmarked' %}checked{% endif %}>#}
+{#            <label for="filter-bookmarked">Bookmarked</label>#}
+{#        </div>#}
+{#        <div>#}
+{#            <input id="filter-craftable" type="radio" name="filter" value="craftable"#}
+{#                    {% if filter_entered == 'craftable' %}checked{% endif %}>#}
+{#            <label for="filter-craftable">Craftable</label>#}
+{#        </div>#}
+{#        <div>#}
+{#            <input id="filter-none" type="radio" name="filter" value="none"#}
+{#                    {% if filter_entered == 'none' or filter_entered != 'bookmarked' and filter_entered != 'craftable' %}checked{% endif %}>#}
+{#            <label for="filter-none">None</label>#}
+{#        </div>#}
 
         <div>
             <label for="sort"><strong>Sort By:</strong></label>

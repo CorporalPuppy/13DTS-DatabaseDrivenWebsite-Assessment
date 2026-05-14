@@ -3,7 +3,7 @@
 {% block main %}
 <form method="post">
     {# Promote&Demote Admin users #}
-    <div>
+    <div class="admin_containers">
         <h3>Promotions & Demotions</h3>
         <table class="table_details">
             <thead>
@@ -29,7 +29,7 @@
         <input type="submit" value="Apply Promotions/Demotions" name="action">
     </div>
     {# Delete users #}
-    <div>
+    <div class="admin_containers">
         <h3>Delete Users</h3>
         <label>
             <select name="user_id">
@@ -41,7 +41,7 @@
         <button type="submit" name="action" value="delete_user">Delete</button>
     </div>
     {# Delte categories #}
-    <div>
+    <div class="admin_containers">
         <h3>Categories</h3>
         <label>
             <select name="category_id">
@@ -53,7 +53,7 @@
         <button type="submit" name="action" value="delete_category">Delete</button>
     </div>
     {# Delete dietary tags #}
-    <div>
+    <div class="admin_containers">
         <h3>Dietary Tags</h3>
         <label>
             <select name="dietary_id">
@@ -65,7 +65,7 @@
         <button type="submit" name="action" value="delete_dietary">Delete</button>
     </div>
 {#    Delete products#}
-    <div>
+    <div class="admin_containers">
         <h3>Products</h3>
         <label>
             <select name="product_id">
@@ -77,7 +77,7 @@
         <button type="submit" name="action" value="delete_product">Delete</button>
     </div>
 {#    Delete recipes#}
-    <div>
+    <div class="admin_containers">
         <h3>Recipes</h3>
         <label>
             <select name="recipe_id">

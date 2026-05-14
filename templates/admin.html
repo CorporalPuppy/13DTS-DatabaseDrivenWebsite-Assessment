@@ -31,109 +31,62 @@
     {# Delete users #}
     <div>
         <h3>Delete Users</h3>
-        <table class="table_details">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for user in users %}
-                <tr>
-                    <td>{{ user['user_firstname'] }}</td>
-                    <td>{{ user['user_email'] }}</td>
-                    <td>
-                        <button type="submit" name="action" value="delete_user_{{ user['user_id'] }}">Delete</button>
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        <label>
+            <select name="user_id">
+                {% for user in users %}
+                    <option value="{{ user['user_id'] }}">{{ user['user_firstname'] }} {{ user['user_lastname'] }} - {{ user['user_email'] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit" name="action" value="delete_user">Delete</button>
     </div>
     {# Delte categories #}
     <div>
         <h3>Categories</h3>
-        <table class="table_details">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for category in categories %}
-                <tr>
-                    <td>{{ category['category_name'] }}</td>
-                    <td>
-                        <button type="submit" name="action" value="delete_category_{{ category['category_id'] }}">Delete</button>
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        <label>
+            <select name="category_id">
+                {% for category in categories %}
+                <option value="{{ category['category_id'] }}">{{ category['category_name'] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit" name="action" value="delete_category">Delete</button>
     </div>
     {# Delete dietary tags #}
     <div>
         <h3>Dietary Tags</h3>
-        <table class="table_details">
-            <thead>
-                <tr>
-                    <td>Name</td>
-                </tr>
-            </thead>
-            <tbody>
-                {% for dietary in dietary_requirements %}
-                    <tr>
-                        <td>{{ dietary['dietary_name'] }}</td>
-                        <td>
-                            <button type="submit" name="action" value="delete_dietary_{{ dietary['dietary_id'] }}">Delete</button>
-                        </td>
-                    </tr>
+        <label>
+            <select name="dietary_id">
+                {% for tag in dietary_requirements %}
+                <option value="{{ tag['dietary_id'] }}">{{ tag['dietary_name'] }}</option>
                 {% endfor %}
-            </tbody>
-        </table>
+            </select>
+        </label>
+        <button type="submit" name="action" value="delete_dietary">Delete</button>
     </div>
 {#    Delete products#}
     <div>
         <h3>Products</h3>
-        <table class="table_details">
-            <thead>
-                <tr>
-                    <td>Name</td>
-                </tr>
-            </thead>
-            <tbody>
+        <label>
+            <select name="product_id">
                 {% for product in products %}
-                    <tr>
-                        <td><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a></td>
-                        <td>
-                            <button type="submit" name="action" value="delete_product_{{ product['product_id'] }}">Delete</button>
-                        </td>
-                    </tr>
+                <option value="{{ product['product_id'] }}">{{ product['product_name'] }}</option>
                 {% endfor %}
-            </tbody>
-        </table>
+            </select>
+        </label>
+        <button type="submit" name="action" value="delete_product">Delete</button>
     </div>
 {#    Delete recipes#}
     <div>
         <h3>Recipes</h3>
-        <table class="table_details">
-            <thead>
-                <tr>
-                    <td>Name</td>
-                </tr>
-            </thead>
-            <tbody>
-            {% for recipe in recipes %}
-                <tr>
-                    <td><a href="/recipe/{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</a></td>
-                    <td>
-                        <button type="submit" name="action" value="delete_recipe_{{ recipe['recipe_id'] }}">Delete</button>
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        <label>
+            <select name="recipe_id">
+                {% for recipe in recipes %}
+                <option value="{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit" name="action" value="delete_recipe">Delete</button>
     </div>
 </form>
 {% endblock %}

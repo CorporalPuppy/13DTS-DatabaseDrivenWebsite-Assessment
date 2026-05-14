@@ -9,6 +9,7 @@
     {% block styles %}{% endblock %}
 </head>
 <body>
+{#    Navigation Bar #}
     <nav>
         <div class="container">
             <div class="navbar-brand">
@@ -54,6 +55,7 @@
         </div>
     </nav>
 
+{#    Notification System #}
     <!-- Credit to: https://www.geeksforgeeks.org/python/flask-message-flashing/ -->
     {% with messages = get_flashed_messages()%}
         {% if messages%}
@@ -66,13 +68,13 @@
         {%endif%}
     {%endwith%}
 
+{#    Main Contents #}
     <div class="container">
         <main>
             {% block main %}
             {% endblock %}
         </main>
     </div>
-
 
 </body>
 </html>

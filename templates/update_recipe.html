@@ -40,9 +40,11 @@
                             <th>Status</th>
                             <th>Amount per Craft</th>
                         </tr>
+{#                      List out all Ingredients of the recipe #}
                         {% for product in products %}
                             <tr>
                                 <td><a href="/product/{{ product['product_id'] }}">{{ product['product_name'] }}</a> </td>
+{#                               Updates the status of the ingredient #}
                                 {% if product['fk_recipe_id'] is none %}
                                     <td>
                                         <input type="checkbox" name="{{ product['product_id'] }}_status" value="{{ product['product_id'] }}">
@@ -58,12 +60,13 @@
                                         <input type="number" name="{{ product['product_id'] }}_amount" value="{{ product['amount'] }}">
                                     </td>
                                 {% endif %}
-
                             </tr>
                         {% endfor %}
+
                     </table>
                 </div>
             </div>
+
         {% elif field == 'dietary_requirements' %}
             <div class="form-group">
                 <div class="form-label">Dietary Tags</div>
@@ -73,6 +76,7 @@
                             <th>Name</th>
                             <th>Status</th>
                         </tr>
+{#                    List out all the dietary requirements and their statuses #}
                         {% for dietary in dietary_requirements%}
                             <tr>
                                 <td>{{ dietary['dietary_name'] }}</td>

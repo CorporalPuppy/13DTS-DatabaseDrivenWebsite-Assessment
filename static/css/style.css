@@ -367,3 +367,7 @@ a, a:visited {
     display: inline-block;
     padding: 4px;
 }
+
+.admin_containers {
+    padding: 10px;
+}

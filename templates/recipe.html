@@ -71,11 +71,13 @@
                             <div class="tags">{{ requirement['dietary_name'] }}</div>
                         {% endfor %}
                     </td>
-                    <td>
-                        <form method="get" action="/recipe/update/{{ recipe['recipe_id'] }}/dietary_requirements">
-                            <input type="submit" value="Edit">
-                        </form>
-                    </td>
+                    {% if is_logged_in %}
+                        <td>
+                            <form method="get" action="/recipe/update/{{ recipe['recipe_id'] }}/dietary_requirements">
+                                <input type="submit" value="Edit">
+                            </form>
+                        </td>
+                    {% endif %}
                 </tr>
 
                 <!-- Craft Row -->
@@ -103,6 +105,7 @@
         </div>
     </div>
 
+{#    History Table #}
     {% if history %}
     <div class="table-container">
         <table class="table_details">

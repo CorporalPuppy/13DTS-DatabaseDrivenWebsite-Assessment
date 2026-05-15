@@ -394,8 +394,8 @@ def render_new_recipes():
 
         # check if recipe name already exists
         match_query = "SELECT recipe_name FROM recipes WHERE recipe_name=?"
-        mathes = execute_database_query(DATABASE, match_query, (recipe_name_entered,), fetch_one=True)
-        if mathes is None:
+        recipe_match = execute_database_query(DATABASE, match_query, (recipe_name_entered,), fetch_one=True)
+        if recipe_match is not None:
             flash(f"{recipe_name_entered} already exists")
             return redirect("/recipes/new")
         # credit to: https://flask.palletsprojects.com/en/stable/patterns/fileuploads/
@@ -896,6 +896,8 @@ def render_login_page():
 
         query = "SELECT user_id, user_email, user_firstname, user_password, is_admin FROM users WHERE user_email=?"
         user = execute_database_query(DATABASE, query, (email_entered,), row_factory_mode=True, fetch_one=True)
+
+        # check if a user wit hthe same email exists
         if user is None:
             flash("account does not exists")
             return redirect("/login")

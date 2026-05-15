@@ -161,10 +161,10 @@ a, a:visited {
     margin-bottom: 0.5rem;
 }
 
-.product-box:hover {
-    background-color: grey;
-    transform: scale(1.05);
-}
+/*.product-box:hover {*/
+/*    background-color: grey;*/
+/*    transform: scale(1.05);*/
+/*}*/
 
 
 .product-box-heading {

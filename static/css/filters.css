@@ -26,25 +26,26 @@ fieldset div {
 	align-items: baseline;
 	gap: 0.125rem;
 }
-body:has([name="filter"][value="knitting"]:checked)
-	.card:not([data-category="knitting"]) {
-	display: none;
-}
 
-body:has([name="filter"][value="sewing"]:checked)
-	.card:not([data-category="sewing"]) {
-	display: none;
-}
+/*body:has([name="filter"][value="knitting"]:checked)*/
+/*	.card:not([data-category="knitting"]) {*/
+/*	display: none;*/
+/*}*/
 
-body:has([name="filter"][value="fabrics"]:checked)
-	.card:not([data-category="fabrics"]) {
-	display: none;
-}
+/*body:has([name="filter"][value="sewing"]:checked)*/
+/*	.card:not([data-category="sewing"]) {*/
+/*	display: none;*/
+/*}*/
 
-body:has([name="filter"][value="offer"]:checked)
-	.card:not([data-category="offer"]) {
-	display: none;
-}
+/*body:has([name="filter"][value="fabrics"]:checked)*/
+/*	.card:not([data-category="fabrics"]) {*/
+/*	display: none;*/
+/*}*/
+
+/*body:has([name="filter"][value="offer"]:checked)*/
+/*	.card:not([data-category="offer"]) {*/
+/*	display: none;*/
+/*}*/
 
 .grid {
 	display: grid;
@@ -77,6 +78,7 @@ body:has([name="filter"][value="offer"]:checked)
 header {
 	color: #0018a8;
 }
+
 h2 {
 	text-wrap: balance;
 }
@@ -95,15 +97,6 @@ h3 {
 figure {
 	height: 20vmin;
 	overflow: hidden;
-}
-img {
-	max-width: 100%;
-	object-fit: cover;
-	transform-origin: 50% 65%;
-	transition: 1s ease;
-}
-img:hover {
-	scale: 1.5;
 }
 
 p {
@@ -142,9 +135,11 @@ button {
 body {
 	/* min-height: 100vh; */
 	display: grid;
-	place-items: center;
+	/*place-items: center;*/
 	font-family: system-ui, sans-serif;
 }
+
+
 .header {
 	display: flex;
 	align-items: center;

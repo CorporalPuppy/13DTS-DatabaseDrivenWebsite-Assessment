@@ -28,11 +28,11 @@ def is_logged_in():
         return False
     else:
         # confirm account still exists in db
-        check_query = "SELECT * FROM users WHERE user_id=?"
+        check_query = "SELECT user_id, user_email, user_firstname, is_admin FROM users WHERE user_id=?"
         user = execute_database_query(DATABASE, check_query, (session['user_id'],),
                                       row_factory_mode=True, fetch_one=True)
         if user is None:
-            flash("account error - account suddenly dosent exist")
+            flash("account error - account suddenly does not exist")
             logout()
             return redirect("/login")
 
@@ -348,7 +348,7 @@ def render_update_products(product_id, field):
         type_of = 'text'
 
     # get all categories to display excluding current category
-    categories_query = "SELECT * FROM categories WHERE category_id != ?"
+    categories_query = "SELECT category_id, category_name FROM categories WHERE category_id != ?"
     row_categories = execute_database_query(DATABASE, categories_query, (product['category_id'],),
                                             row_factory_mode=True)
     # convert sqlite row objects to python objects
@@ -610,7 +610,7 @@ def render_delete_record_confirmation(table, primary_field_name, primary_key, fi
 @app.route('/recipe/<recipe_id>', methods=['GET', "POST"])
 def render_recipe(recipe_id):
     """
-    renders a page with all the details of the specifed recipe
+    renders a page with all the details of the specified recipe
     :param recipe_id: the primary key of the recipe being displayed
     :return: a rendered detailed viewer
     """
@@ -707,7 +707,7 @@ def render_recipe(recipe_id):
 @app.route('/recipes', methods=["GET", "POST"])
 def render_recipes():
     """
-    renders a viwer that displays all the recipes in the database
+    renders a viewer that displays all the recipes in the database
     :return: a rendered view of the recipes
     """
     # get filter set otherwise there are none
@@ -775,7 +775,7 @@ def render_new_category_form():
     if request.method == 'POST':
         category_name_entered = request.form.get("category_name_entered").title()
         # get all categories and try to similar check
-        category_query = "SELECT * FROM categories"
+        category_query = "SELECT category_name FROM categories"
         categories = execute_database_query(DATABASE, category_query, row_factory_mode=True)
         # check if category entered already exists
         for category in categories:
@@ -800,7 +800,7 @@ def render_new_dietary_requirement_form():
     if request.method == 'POST':
         dietary_name_entered = request.form.get('dietary_name_entered').title()
         # match and get all dietary requirements
-        dietary_query = "SELECT * FROM dietary_requirements"
+        dietary_query = "SELECT dietary_name FROM dietary_requirements"
         dietary_requirements = execute_database_query(DATABASE, dietary_query, row_factory_mode=True)
         # check if dietary requirement entered already exists
         for dietary in dietary_requirements:
@@ -896,7 +896,7 @@ def render_login_page():
         query = "SELECT user_id, user_email, user_firstname, user_password, is_admin FROM users WHERE user_email=?"
         user = execute_database_query(DATABASE, query, (email_entered,), row_factory_mode=True, fetch_one=True)
 
-        # check if a user wit hthe same email exists
+        # check if a user with the same email exists
         if user is None:
             flash("account does not exists")
             return redirect("/login")

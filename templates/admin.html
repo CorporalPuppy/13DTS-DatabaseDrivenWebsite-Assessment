@@ -18,10 +18,10 @@
                 <tr>
                     <td>{{ user['user_firstname'] }}</td>
                     <td>{{ user['user_email'] }}</td>
-                    <td>
+                    <td><label>
                         <input type="checkbox" name="{{ user['user_id'] }}_status" value="1"
                                {% if user['is_admin'] %}checked{% endif %}>
-                    </td>
+                    </label></td>
                 </tr>
             {% endfor %}
             </tbody>

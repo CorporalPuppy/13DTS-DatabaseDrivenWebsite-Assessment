@@ -11,21 +11,23 @@
             <div class="form-group">
                 <div class="form-label" style="width: 100%">
                     <p><strong>New {{ styled_field }}</strong></p>
-                    <p><i>Seperate steps with a new line</i></p>
+                    <p><i>Separate steps with a new line</i></p>
                     <p>Don't add steps numbering/bullet as it will be automatically added</p>
                 </div>
                 <div class="form-element">
-                    <textarea name="instructions_entered"></textarea>
+                    <label>
+                        <textarea name="instructions_entered"></textarea>
+                    </label>
                 </div>
             </div>
         {% elif field == "bookmarked" %}
             <div class="form-group">
-                <div class="form-label">Bookmark Status</div>
+                <label class="form-label" for="bookmarked_entered">Bookmark Status</label>
                 <div class="form-element">
                     {% if recipe['bookmarked'] == 1 %}
-                        <input type="checkbox" name="bookmarked_entered" value="1" checked>
+                        <input type="checkbox" id="bookmarked_entered" name="bookmarked_entered" value="1" checked>
                     {% else %}
-                        <input type="checkbox" name="bookmarked_entered" value="0">
+                        <input type="checkbox" id="bookmarked_entered" name="bookmarked_entered" value="0">
                     {% endif %}
 
                 </div>
@@ -47,17 +49,25 @@
 {#                               Updates the status of the ingredient #}
                                 {% if product['fk_recipe_id'] is none %}
                                     <td>
-                                        <input type="checkbox" name="{{ product['product_id'] }}_status" value="{{ product['product_id'] }}">
+                                        <label>
+                                            <input type="checkbox" name="{{ product['product_id'] }}_status" value="{{ product['product_id'] }}">
+                                        </label>
                                     </td>
                                      <td>
-                                        <input type="number" name="{{ product['product_id'] }}_amount" value="0">
-                                    </td>
+                                         <label>
+                                             <input type="number" name="{{ product['product_id'] }}_amount" value="0">
+                                         </label>
+                                     </td>
                                 {% else %}
                                     <td>
-                                        <input type="checkbox" name="{{ product['product_id'] }}_status" value="{{ product['product_id'] }}" checked>
+                                        <label>
+                                            <input type="checkbox" name="{{ product['product_id'] }}_status" value="{{ product['product_id'] }}" checked>
+                                        </label>
                                     </td>
                                     <td>
-                                        <input type="number" name="{{ product['product_id'] }}_amount" value="{{ product['amount'] }}">
+                                        <label>
+                                            <input type="number" name="{{ product['product_id'] }}_amount" value="{{ product['amount'] }}">
+                                        </label>
                                     </td>
                                 {% endif %}
                             </tr>
@@ -81,9 +91,13 @@
                             <tr>
                                 <td>{{ dietary['dietary_name'] }}</td>
                                 {% if dietary['fk_recipe_id'] is none %}
-                                    <td><input type="checkbox" name="{{ dietary['dietary_id'] }}_status" value="{{ dietary['dietary_id'] }}"></td>
+                                    <td><label>
+                                        <input type="checkbox" name="{{ dietary['dietary_id'] }}_status" value="{{ dietary['dietary_id'] }}">
+                                    </label></td>
                                 {% else %}
-                                    <td><input type="checkbox" name="{{ dietary['dietary_id'] }}_status" value="{{ dietary['dietary_id'] }}" checked></td>
+                                    <td><label>
+                                        <input type="checkbox" name="{{ dietary['dietary_id'] }}_status" value="{{ dietary['dietary_id'] }}" checked>
+                                    </label></td>
                                 {% endif %}
                             </tr>
                         {% endfor %}
@@ -92,8 +106,8 @@
             </div>
         {% else %}
             <div class="form-group">
-                <div class="form-label">New {{ styled_field }}</div>
-                <div class="form-element"><input type="{{ input_type }}" name="{{ field }}_entered" required></div>
+                <label class="form-label" for="{{ field }}_entered">New {{ styled_field }}</label>
+                <div class="form-element"><input type="{{ input_type }}" id="{{ field }}_entered" name="{{ field }}_entered" required></div>
             </div>
         {% endif %}
         <!-- Submit -->

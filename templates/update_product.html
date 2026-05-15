@@ -9,9 +9,9 @@
     <form class="my_form" method="post">
         {% if field == 'category_name' %}
             <div class="form-group">
-                <div class="form-label">New Category</div>
+                <label class="form-label" for="category_id_entered">New Category</label>
                 <div class='form-element'>
-                    <select name="category_id_entered" required>
+                    <select id="category_id_entered" name="category_id_entered" required>
                         {% for category in categories %}
                             <option value="{{ category['category_id'] }}">{{ category['category_name'] }}</option>
                         {% endfor %}
@@ -20,8 +20,8 @@
             </div>
         {% else %}
             <div class="form-group">
-                <div class="form-label">New {{ styled_field }}</div>
-                <div class="form-element"><input type="{{ type_of }}" name="{{ field }}_entered" required></div>
+                <label class="form-label" for="{{ field }}_entered">New {{ styled_field }}</label>
+                <div class="form-element"><input type="{{ type_of }}" id="{{ field }}_entered" name="{{ field }}_entered" required></div>
             </div>
         {% endif %}
 

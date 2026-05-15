@@ -3,28 +3,28 @@
 {% block main %}
     <form class="my_form" method="post">
         <div class="form-group">
-            <div class="form-label">First Name</div>
-            <div class="form-element"><input type="text" name="first_name_entered" required></div>
+            <label class="form-label" for="first_name_entered">First Name</label>
+            <div class="form-element"><input type="text" id="first_name_entered" name="first_name_entered" required></div>
         </div>
 
         <div class="form-group">
-            <div class="form-label">Last Name</div>
-            <div class="form-element"><input type="text" name="last_name_entered" required></div>
+            <label class="form-label" for="last_name_entered">Last Name</label>
+            <div class="form-element"><input type="text" id="last_name_entered" name="last_name_entered" required></div>
         </div>
 
         <div class="form-group">
-            <div class="form-label">User Email</div>
-            <div class="form-element"><input type="email" name="email_entered" required></div>
+            <label class="form-label" for="email_entered">User Email</label>
+            <div class="form-element"><input type="email" id="email_entered" name="email_entered" required></div>
         </div>
 
         <div class="form-group">
-            <div class="form-label">Password</div>
-            <div class="form-element"><input type="password" name="password1_entered" required></div>
+            <label class="form-label" for="password1_entered">Password</label>
+            <div class="form-element"><input type="password" id="password1_entered" name="password1_entered" required></div>
         </div>
 
         <div class="form-group">
-            <div class="form-label">Confirm Password</div>
-            <div class="form-element"><input type="password" name="password2_entered" required></div>
+            <label class="form-label" for="password2_entered">Confirm Password</label>
+            <div class="form-element"><input type="password" id="password2_entered" name="password2_entered" required></div>
         </div>
 
         <div class="form-group">

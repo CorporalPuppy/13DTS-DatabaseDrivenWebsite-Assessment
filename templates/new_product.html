@@ -4,24 +4,24 @@
 <form class="my_form" method="post">
     <h2>New Product</h2>
     <div class="form-group">
-        <div class="form-label">Product Name</div>
-        <div class="form-element"><input type="text" name="product_name_entered" required></div>
+        <label class="form-label" for="product_name_entered">Product Name</label>
+        <div class="form-element"><input type="text" id="product_name_entered" name="product_name_entered" required></div>
     </div>
 
     <div class="form-group">
-        <div class="form-label">Initial Quantity</div>
-        <div class="form-element"><input type="number" min="1" name="product_quantity_entered" required></div>
+        <label class="form-label" for="product_quantity_entered">Initial Quantity</label>
+        <div class="form-element"><input type="number"  id="product_quantity_entered" min="1" name="product_quantity_entered" required></div>
     </div>
 
     <div class="form-group">
-        <div class="form-label">Average Size (g)</div>
-        <div class="form-element"><input type="number" name="average_size_entered"></div>
+        <label class="form-label" for="average_size_entered">Average Size (g)</label>
+        <div class="form-element"><input type="number" id="average_size_entered" name="average_size_entered"></div>
     </div>
 
     <div class="form-group">
-        <div class="form-label">Food Category</div>
+        <label class="form-label" for="category_id_entered">Food Category</label>
         <div class="form-element">
-            <select name="category_id_entered">
+            <select id="category_id_entered" name="category_id_entered">
                 {% for category in categories %}
                     <option value="{{ category[0] }}">{{ category[1] }}</option>
                 {% endfor %}

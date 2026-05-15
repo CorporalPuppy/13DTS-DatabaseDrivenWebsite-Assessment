@@ -390,7 +390,6 @@ def render_new_recipes():
     if request.method == "POST":
         recipe_name_entered = request.form.get('recipe_name_entered').title().strip()
         instructions_entered = request.form.get("instructions_entered")  # a string with \r\n to separate them
-        image_uploaded = request.form.get('image_entered')  # returns the file name with extension
 
         # check if recipe name already exists
         match_query = "SELECT recipe_name FROM recipes WHERE recipe_name=?"

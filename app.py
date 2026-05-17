@@ -282,7 +282,7 @@ def render_product(product_id):
 def render_new_products():
     """
     renders a form to fill out for new products you want to add
-    :return: a form for all product details
+    :return: a form for a new product entry
     """
     if request.method == 'POST':
         product_name_entered = request.form.get('product_name_entered').title()
@@ -310,6 +310,7 @@ def render_new_products():
         flash(f"{product_name_entered} has been added to the index")
         return redirect('/products')
 
+    # display categories available
     category_query = "SELECT category_id, category_name FROM categories"
     categories = execute_database_query(DATABASE, category_query)
 
@@ -322,7 +323,7 @@ def render_update_products(product_id, field):
     renders a page that handles the change of a value in products
     :param product_id: the primary key of the product
     :param field: the table field that is affected and changed
-    :return: a rendered form to fill out
+    :return: a rendered form to fill out to update product details
     """
     # find out what table the field is related to
     if "category" in field:
@@ -382,7 +383,7 @@ def render_update_products(product_id, field):
 def render_new_recipes():
     """
     renders a form to fill out for new recipes you want to add
-    :return: a form to fill out for all recipe details
+    :return: a form to fill out for all a new recipe entry
     """
     products_query = "SELECT product_id, product_name FROM products"
     products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
@@ -445,6 +446,7 @@ def render_new_recipes():
             execute_database_query(DATABASE, insert_ingredients_query,
                                    (latest_recipe["recipe_id"], ingredient['product_id'], ingredient['amount']),
                                    commit_mode=True)
+
         flash(f"{recipe_name_entered} has been added to the index")
         return redirect("/")
 
@@ -457,7 +459,7 @@ def render_recipe_update(recipe_id, field):
     renders a page that handles the change of a value in a recipe
     :param recipe_id: the primary key of the recipe
     :param field: the table field name that is affected and change
-    :return: a rendered form to fill out
+    :return: a rendered form to fill out for new details
     """
     # get recipe details
     recipe_detail_query = "SELECT * FROM recipes WHERE recipe_id=?"
@@ -508,8 +510,7 @@ def render_recipe_update(recipe_id, field):
     if request.method == "POST":
         # handle inputs separate from ingredients and the rest
         if field == "recipe_name":
-            input_entered = request.form.get(f"{field}_entered")
-            input_entered.title()
+            input_entered = request.form.get(f"{field}_entered").title()
         elif field == "instructions":
             input_entered = request.form.get(f"{field}_entered")
             # split instructions to a list then back to str
@@ -618,7 +619,7 @@ def render_recipe(recipe_id):
     """
     renders a page with all the details of the specified recipe
     :param recipe_id: the primary key of the recipe being displayed
-    :return: a rendered detailed viewer
+    :return: a rendered detailed recipe viewer
     """
     # get all relevant dietary tags
     dietary_requirements_query = "SELECT dietary_name, dietary_id, fk_recipe_id FROM dietary_assignments " \
@@ -728,7 +729,7 @@ def render_recipes():
     else:
         sort_entered = "name_asc"
 
-    sort_dict = {
+    sort_dict = {  # a dictionary to bridge values received from html form to sqlite commands
         "name_asc": "recipe_name ASC",
         "name_desc": "recipe_name DESC",
         "count_asc": "crafting_count ASC",
@@ -743,6 +744,7 @@ def render_recipes():
     # apply filters
     if filter_entered:
         if filter_entered == "craftable":
+            # filter out recipes not craftable
             temp_row_recipes = []
             for recipe in row_recipes:
                 if is_craftable(recipe['recipe_id']):
@@ -776,7 +778,8 @@ def render_recipes():
 def render_new_category_form():
     """
     renders a form to fill out for the creation of a new category
-    :return: a rendered form to fill out
+    :return: a rendered form to fill out for new category
+            a redirect to home page upon successful addition
     """
     if not is_logged_in():
         flash("need to be logged in to edit it")
@@ -805,7 +808,8 @@ def render_new_category_form():
 def render_new_dietary_requirement_form():
     """
     renders a form to fill out for the creation of a new dietary requirement
-    :return: a rendered form to fill out
+    :return: a rendered form to fill out for new tags
+            a redirect to home page upon successful addition
     """
     if not is_logged_in():
         flash("need to be logged in to edit it")
@@ -834,7 +838,8 @@ def render_new_dietary_requirement_form():
 def render_admin_page():
     """
     renders a page that handles the deletion of categories and dietary tags
-    :return: returns a rendered page
+    :return: returns a rendered page of the admin features
+                or a redirect to a delete confirmation prompt
     """
     if not is_logged_in():
         flash("need to be logged in order to edit")
@@ -844,19 +849,15 @@ def render_admin_page():
         flash("You are not admin")
         return redirect("/")
 
-    # get all users in the website
+    # get all details needed for the website
     users_query = "SELECT * FROM users"
     users = execute_database_query(DATABASE, users_query, row_factory_mode=True)
-    # get all categories
     categories_query = "SELECT * FROM categories"
     categories = execute_database_query(DATABASE, categories_query, row_factory_mode=True)
-    # get all dietary requirements
     dietary_query = "SELECT * FROM dietary_requirements"
     dietary_requirements = execute_database_query(DATABASE, dietary_query, row_factory_mode=True)
-    # get all products
     products_query = "SELECT * FROM products"
     products = execute_database_query(DATABASE, products_query, row_factory_mode=True)
-    # get all recipes
     recipe_query = "SELECT * FROM recipes"
     recipes = execute_database_query(DATABASE, recipe_query, row_factory_mode=True)
 
@@ -904,6 +905,7 @@ def render_login_page():
         return redirect('/?error=already+logged+in')
 
     if request.method == "POST":
+        # get all input from page
         email_entered = request.form.get("email_entered").strip().lower()
         password_entered = request.form.get("password_entered")
 
@@ -939,6 +941,7 @@ def render_signup_page():
     """
     handles the creation of a new account in the database
     :return: a form to fill out for new users
+    :return: the successful account creation message and redirect to home login page
     """
     if request.method == 'POST':
         first_name_entered = request.form.get('first_name_entered').strip().title()

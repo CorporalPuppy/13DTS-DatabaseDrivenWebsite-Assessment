@@ -540,6 +540,8 @@ def render_recipe_update(recipe_id, field):
                 if request.form.get(f"{requirement['dietary_id']}_status") is not None:
                     requirements = {"dietary_id": requirement['dietary_id']}
                     input_entered.append(requirements)
+        elif field == 'credits':
+            input_entered = request.form.get(f"{field}_entered")
         else:
             flash("Internal Server Error - Contact Admin")
             return redirect('/recipes')
@@ -640,7 +642,7 @@ def render_recipe(recipe_id):
 
     # get all relevant recipe details
     recipe_query = "SELECT recipes.recipe_id, recipes.recipe_name, recipes.instructions, " \
-                   "recipes.recipe_image, recipes.crafting_count, recipes.bookmarked " \
+                   "recipes.recipe_image, recipes.crafting_count, recipes.bookmarked, recipes.credits " \
                    "FROM recipes WHERE recipes.recipe_id=?"
     recipe = execute_database_query(DATABASE, recipe_query, (recipe_id,), fetch_one=True, row_factory_mode=True)
     recipe = convert_row_obj(recipe)

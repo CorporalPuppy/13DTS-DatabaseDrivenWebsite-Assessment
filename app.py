@@ -593,6 +593,10 @@ def render_delete_record_confirmation(table, primary_field_name, primary_key, fi
     :param primary_key: contains the primary key of the record deleted
     :return: returns rendered confirmation page
     """
+    if not is_logged_in():
+        flash("need to be logged in to edit it")
+        return redirect("/login")
+
     details_query = f"SELECT {field_name} FROM {table} WHERE {primary_field_name}=?"
     details = execute_database_query(DATABASE, details_query, (primary_key,), fetch_one=True)
 
@@ -774,6 +778,10 @@ def render_new_category_form():
     renders a form to fill out for the creation of a new category
     :return: a rendered form to fill out
     """
+    if not is_logged_in():
+        flash("need to be logged in to edit it")
+        return redirect("/login")
+
     if request.method == 'POST':
         category_name_entered = request.form.get("category_name_entered").title()
         # get all categories and try to similar check
@@ -799,6 +807,10 @@ def render_new_dietary_requirement_form():
     renders a form to fill out for the creation of a new dietary requirement
     :return: a rendered form to fill out
     """
+    if not is_logged_in():
+        flash("need to be logged in to edit it")
+        return redirect("/login")
+
     if request.method == 'POST':
         dietary_name_entered = request.form.get('dietary_name_entered').title()
         # match and get all dietary requirements

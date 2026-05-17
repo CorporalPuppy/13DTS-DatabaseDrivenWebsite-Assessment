@@ -1,92 +1,96 @@
 {% extends 'base.html' %}
 
 {% block main %}
-<form method="post">
-    {# Promote&Demote Admin users #}
-    <div class="admin_containers">
-        <h3>Promotions & Demotions</h3>
-        <table class="table_details">
-            <thead>
+    <form method="post">
+        {# Promote&Demote Admin users #}
+        <div class="admin_containers">
+            <h3>Promotions & Demotions</h3>
+            <table class="table_details">
+                <thead>
                 <tr>
                     <th>Name</th>
                     <th>Email</th>
                     <th>Admin Status</th>
                 </tr>
-            </thead>
-            <tbody>
-            {% for user in users %}
-                <tr>
-                    <td>{{ user['user_firstname'] }}</td>
-                    <td>{{ user['user_email'] }}</td>
-                    <td><label>
-                        <input type="checkbox" name="{{ user['user_id'] }}_status" value="1"
-                               {% if user['is_admin'] %}checked{% endif %}>
-                    </label></td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-        <input type="submit" value="Apply Promotions/Demotions" name="action">
-    </div>
-    {# Delete users #}
-    <div class="admin_containers">
-        <h3>Delete Users</h3>
-        <label>
-            <select name="user_id">
+                </thead>
+                <tbody>
                 {% for user in users %}
-                    <option value="{{ user['user_id'] }}">{{ user['user_firstname'] }} {{ user['user_lastname'] }} - {{ user['user_email'] }}</option>
+                    <tr>
+                        <td>{{ user['user_firstname'] }}</td>
+                        <td>{{ user['user_email'] }}</td>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="{{ user['user_id'] }}_status" value="1"
+                                       {% if user['is_admin'] %}checked{% endif %}>
+                            </label>
+                        </td>
+                    </tr>
                 {% endfor %}
-            </select>
-        </label>
-        <button type="submit" name="action" value="delete_user">Delete</button>
-    </div>
-    {# Delte categories #}
-    <div class="admin_containers">
-        <h3>Categories</h3>
-        <label>
-            <select name="category_id">
-                {% for category in categories %}
-                <option value="{{ category['category_id'] }}">{{ category['category_name'] }}</option>
-                {% endfor %}
-            </select>
-        </label>
-        <button type="submit" name="action" value="delete_category">Delete</button>
-    </div>
-    {# Delete dietary tags #}
-    <div class="admin_containers">
-        <h3>Dietary Tags</h3>
-        <label>
-            <select name="dietary_id">
-                {% for tag in dietary_requirements %}
-                <option value="{{ tag['dietary_id'] }}">{{ tag['dietary_name'] }}</option>
-                {% endfor %}
-            </select>
-        </label>
-        <button type="submit" name="action" value="delete_dietary">Delete</button>
-    </div>
-{#    Delete products#}
-    <div class="admin_containers">
-        <h3>Products</h3>
-        <label>
-            <select name="product_id">
-                {% for product in products %}
-                <option value="{{ product['product_id'] }}">{{ product['product_name'] }}</option>
-                {% endfor %}
-            </select>
-        </label>
-        <button type="submit" name="action" value="delete_product">Delete</button>
-    </div>
-{#    Delete recipes#}
-    <div class="admin_containers">
-        <h3>Recipes</h3>
-        <label>
-            <select name="recipe_id">
-                {% for recipe in recipes %}
-                <option value="{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</option>
-                {% endfor %}
-            </select>
-        </label>
-        <button type="submit" name="action" value="delete_recipe">Delete</button>
-    </div>
-</form>
+                </tbody>
+            </table>
+            <input type="submit" value="Apply Promotions/Demotions" name="action">
+        </div>
+
+        {# Delete users #}
+        <div class="admin_containers">
+            <h3>Delete Users</h3>
+            <label>
+                <select name="user_id">
+                    {% for user in users %}
+                        <option value="{{ user['user_id'] }}">{{ user['user_firstname'] }} {{ user['user_lastname'] }}
+                            - {{ user['user_email'] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" name="action" value="delete_user">Delete</button>
+        </div>
+        {# Delte categories #}
+        <div class="admin_containers">
+            <h3>Categories</h3>
+            <label>
+                <select name="category_id">
+                    {% for category in categories %}
+                        <option value="{{ category['category_id'] }}">{{ category['category_name'] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" name="action" value="delete_category">Delete</button>
+        </div>
+        {# Delete dietary tags #}
+        <div class="admin_containers">
+            <h3>Dietary Tags</h3>
+            <label>
+                <select name="dietary_id">
+                    {% for tag in dietary_requirements %}
+                        <option value="{{ tag['dietary_id'] }}">{{ tag['dietary_name'] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" name="action" value="delete_dietary">Delete</button>
+        </div>
+        {#    Delete products#}
+        <div class="admin_containers">
+            <h3>Products</h3>
+            <label>
+                <select name="product_id">
+                    {% for product in products %}
+                        <option value="{{ product['product_id'] }}">{{ product['product_name'] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" name="action" value="delete_product">Delete</button>
+        </div>
+        {#    Delete recipes#}
+        <div class="admin_containers">
+            <h3>Recipes</h3>
+            <label>
+                <select name="recipe_id">
+                    {% for recipe in recipes %}
+                        <option value="{{ recipe['recipe_id'] }}">{{ recipe['recipe_name'] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit" name="action" value="delete_recipe">Delete</button>
+        </div>
+    </form>
 {% endblock %}

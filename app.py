@@ -634,6 +634,11 @@ def render_delete_record_confirmation(table, primary_field_name, primary_key, fi
                 for dietary in row_dietary_id:
                     dietary_id.append(int(dietary[0]))
 
+                delete_dietary_assignments_query = "DELETE FROM dietary_assignments WHERE fk_dietary_id=?"
+                for dietary in dietary_id:
+                    execute_database_query(DATABASE, delete_dietary_assignments_query, (dietary,), commit_mode=True)
+
+
             flash(f"{details[0]} deleted")
             return redirect("/admin")
         else:

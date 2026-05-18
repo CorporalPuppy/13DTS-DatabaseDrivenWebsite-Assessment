@@ -606,6 +606,34 @@ def render_delete_record_confirmation(table, primary_field_name, primary_key, fi
         if action == "Delete":
             delete_query = f"DELETE FROM {table} WHERE {primary_field_name}=?"
             execute_database_query(DATABASE, delete_query, (primary_key,), commit_mode=True)
+
+            if table == 'categories':
+                # get all affected products id
+                products_query = "SELECT product_id FROM products WHERE fk_category_id=?"
+                row_product_id = execute_database_query(DATABASE, products_query, (primary_key,), row_factory_mode=True)
+                product_id = []
+                for product in row_product_id:
+                    product = convert_row_obj(product)
+                    product_id.append(int(product['product_id']))
+
+                # delete from recipe ingredients
+                for product in product_id:
+                    delete_recipe_ingredient_query = "DELETE FROM recipe_ingredients WHERE fk_product_id=?"
+                    execute_database_query(DATABASE, delete_recipe_ingredient_query, (product,), commit_mode=True)
+
+                # delete product
+                for product in product_id:
+                    delete_product_query = "DELETE FROM products WHERE product_id=?"
+                    execute_database_query(DATABASE, delete_product_query, (product,), commit_mode=True)
+
+            if table == 'dietary_requirements':
+                # get recipes affected
+                dietary_id_query = "SELECT dietary_id FROM dietary_requirements"
+                row_dietary_id = execute_database_query(DATABASE, dietary_id_query)
+                dietary_id = []
+                for dietary in row_dietary_id:
+                    dietary_id.append(int(dietary[0]))
+
             flash(f"{details[0]} deleted")
             return redirect("/admin")
         else:

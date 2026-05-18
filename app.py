@@ -616,28 +616,15 @@ def render_delete_record_confirmation(table, primary_field_name, primary_key, fi
                     product = convert_row_obj(product)
                     product_id.append(int(product['product_id']))
 
-                # delete from recipe ingredients
                 for product in product_id:
-                    delete_recipe_ingredient_query = "DELETE FROM recipe_ingredients WHERE fk_product_id=?"
-                    execute_database_query(DATABASE, delete_recipe_ingredient_query, (product,), commit_mode=True)
-
-                # delete product
-                for product in product_id:
-                    delete_product_query = "DELETE FROM products WHERE product_id=?"
-                    execute_database_query(DATABASE, delete_product_query, (product,), commit_mode=True)
+                    # change fk category ids to 17 (N/A) category
+                    update_product_query = "UPDATE products SET fk_category_id=? WHERE product_id=?"
+                    execute_database_query(DATABASE, update_product_query, (17,product), commit_mode=True)
 
             if table == 'dietary_requirements':
-                # get recipes affected
-                dietary_id_query = "SELECT dietary_id FROM dietary_requirements"
-                row_dietary_id = execute_database_query(DATABASE, dietary_id_query)
-                dietary_id = []
-                for dietary in row_dietary_id:
-                    dietary_id.append(int(dietary[0]))
-
-                delete_dietary_assignments_query = "DELETE FROM dietary_assignments WHERE fk_dietary_id=?"
-                for dietary in dietary_id:
-                    execute_database_query(DATABASE, delete_dietary_assignments_query, (dietary,), commit_mode=True)
-
+                # delete the dietary assigned to the recipe
+                delete_dietary_assignment_query = "DELETE FROM dietary_assignments WHERE fk_dietary_id=?"
+                execute_database_query(DATABASE, delete_dietary_assignment_query, (primary_key,), commit_mode=True)
 
             flash(f"{details[0]} deleted")
             return redirect("/admin")
@@ -656,8 +643,9 @@ def render_recipe(recipe_id):
     """
     # get all relevant dietary tags
     dietary_requirements_query = "SELECT dietary_name, dietary_id, fk_recipe_id FROM dietary_assignments " \
-                                 "INNER JOIN dietary_requirements ON dietary_id=fk_dietary_id " \
-                                 "WHERE fk_recipe_id=?"
+                                 "INNER JOIN dietary_requirements " \
+                                 "ON dietary_requirements.dietary_id=dietary_assignments.fk_dietary_id " \
+                                 "WHERE dietary_assignments.fk_recipe_id=?"
     row_dietary_requirements = execute_database_query(DATABASE, dietary_requirements_query, (recipe_id,),
                                                       row_factory_mode=True)
     dietary_requirements = convert_list_of_rows(row_dietary_requirements)
